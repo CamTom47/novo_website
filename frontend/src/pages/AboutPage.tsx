@@ -17,7 +17,7 @@ const AboutPage = (): React.JSX.Element => {
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
-		<div className='px-2 py-12 flex flex-col items-center gap-y-18 w-full xl:px-140 xl:py-24 bg-beige'>
+		<div className='px-2 py-12 flex flex-col items-center gap-y-18 w-full xl:px-100 2xl:px-140 xl:py-24 bg-beige'>
 			{/* <button onClick={testCallProducts}>Test Call</button> */}
 			<h1 className='text-5xl font-medium text-light-gray'>My name is Frankie</h1>
 			<p className=' text-light-gray'>

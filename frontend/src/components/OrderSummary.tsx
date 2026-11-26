@@ -19,7 +19,7 @@ const OrderSummary = (): React.JSX.Element => {
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
-		<div className='flex-col items-start justify-between bg-white xl:pb-4 gap-y-4 h-fit rounded-sm xl:flex xl:w-3/4 xl:sticky xl:top-12'>
+		<div className='flex-col items-start justify-between bg-white xl:pb-4 gap-y-4 h-fit rounded-sm xl:flex 2xl:w-3/4 xl:sticky xl:top-12'>
 			<div className='hidden xl:flex w-full h-fit rounded-t py-2 px-4'>
 				<p className='text-lg font-bold'>Order Summary</p>
 			</div>

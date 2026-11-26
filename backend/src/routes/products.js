@@ -5,6 +5,7 @@ const router = express.Router();
 //get all items
 router.get("/", async (req, res, next) => {
 	try {
+		console.log("test")
 		const products = await squareClient.catalog.search({
 			includeRelatedObjects: true,
 			includeCategoryPathToRoot: true,

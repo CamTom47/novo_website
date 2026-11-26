@@ -9,13 +9,11 @@ import React from "react";
 
 interface FieldProps {
 	label: string;
-	error: {
-		message: string;
-	};
+	errorMessage: string | undefined;
 	children: React.JSX.Element;
 	cols?: number;
 }
-const Field = ({ label, error, children, cols = 2 }: FieldProps): React.JSX.Element => {
+const Field = ({ label, errorMessage, children, cols = 2 }: FieldProps): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 
 	/** -------------------------FUNCTIONS------------------------- **/
@@ -23,10 +21,11 @@ const Field = ({ label, error, children, cols = 2 }: FieldProps): React.JSX.Elem
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
-		<div className={`flex flex-col [&_input]:border [&_input]:border-light-gray [&_input]:rounded [&_input]:p-2 [&_input]:bg-white [&_div]:flex [&_div]:flex-col [&_label]:text-sm [&_input]:text-sm col-span-${cols}`}>
+		<div
+			className={`flex flex-col [&_input]:border [&_input]:border-light-gray [&_input]:rounded [&_input]:p-2 [&_input]:bg-white [&_div]:flex [&_div]:flex-col [&_label]:text-sm [&_input]:text-sm col-span-${cols}`}>
 			<label>{label}</label>
 			{children}
-			{error && <p className='text-red-200 bg-red-500 rouded-md'>{error.message}</p>}
+			{errorMessage && <p className='text-red-500 text-xs w-fit rouded-md'>{errorMessage}</p>}
 		</div>
 	);
 };

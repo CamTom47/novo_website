@@ -1,5 +1,5 @@
 /** -------------------------MODULES------------------------- **/
-import React, { useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import Field from "./Field";
@@ -10,97 +10,98 @@ import Field from "./Field";
 
 /** -------------------------INTERFACES------------------------- **/
 interface BillingFormProps {
-	isCollectingFormData: boolean;
-	collectData: (data: FormData) => void;
+	register: any;
+	errors: any;
 }
 
-interface FormData {
-	matchShipping: boolean;
-	firstName: string;
-	lastName: string;
-	phoneNumber: string;
-	email: string;
-	street: string;
-	city: string;
-	state: string;
-	zipCode: string;
-	country: string;
-}
-
-const BillingForm = ({ isCollectingFormData, collectData }: BillingFormProps): React.JSX.Element => {
+const BillingForm = ({ register, errors }: BillingFormProps): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
+	const [isSameAsShipping, setIsSameAsShipping] = useState<boolean>(false);
 
 	/** -------------------------FUNCTIONS------------------------- **/
-	const {
-		register,
-		handleSubmit,
-		watch,
-		getValues,
-		formState: { errors },
-	} = useForm<FormData>({
-		defaultValues: {
-			matchShipping: true,
-		},
-	});
-
-	const onSubmit: SubmitHandler<FormData> = useCallback(
-		(data: FormData) => {
-			collectData(data);
-		},
-		[collectData],
-	);
 
 	/** -------------------------EFFECTS------------------------- **/
-
-	useEffect(() => {
-		if (isCollectingFormData) handleSubmit(onSubmit, (errors) => console.log("what", errors))();
-	}, [isCollectingFormData, handleSubmit, onSubmit]);
-
-	watch("matchShipping");
 
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className={"grid grid-cols-2 w-full h-fit rounded gap-x-12 gap-y-8"}>
+		<div>
 			<div className='flex justify-between items-center col-span-2 border-b pb-2'>
 				<h2 className='col-span-2 text-md '>Billing Address</h2>
 				<div className='flex gap-x-4'>
-					<input {...register("matchShipping", { required: true })} type='checkbox' className='accent-light-gray' />
+					<input
+						checked={isSameAsShipping}
+						type='checkbox'
+						className='accent-light-gray'
+						onClick={() => setIsSameAsShipping((oldState) => !oldState)}
+					/>
 					<label htmlFor=''>Same As Shipping Address</label>
 				</div>
 			</div>
-			{!getValues("matchShipping") && (
-				<div className='grid grid-cols-2 gap-x-12 gap-y-8 h-fit w-full col-span-2'>
-					<Field label={"First Name"} error={errors.firstName} cols={1}>
-						<input {...register("firstName", { required: true })} type='text' />
+
+			{!isSameAsShipping && (
+				<div className={"grid grid-cols-2 w-full h-fit rounded gap-x-12 gap-y-8"}>
+					{/* STREET  */}
+					<Field label={"Street"} errorMessage={errors.billingAddress?.street?.message}>
+						<div>
+							<input
+								{...register("billingAddress.street", { required: { value: true, message: "This field is required" } })}
+								type='text'
+								aria-invalid={errors.billingAddress?.street ? "true" : "false"}
+							/>
+						</div>
 					</Field>
-					<Field label={"Last Name"} error={errors.lastName} cols={1}>
-						<input {...register("lastName", { required: true })} type='text' />
+
+					{/* CITY */}
+					<Field label={"City"} errorMessage={errors.billingAddress?.city?.message} cols={1}>
+						<div>
+							<input
+								{...register("billingAddress.city", { required: { value: true, message: "This field is required" } })}
+								type='text'
+								aria-invalid={errors.billingAddress?.city ? "true" : "false"}
+							/>
+						</div>
 					</Field>
-					<Field label={"Phone Number"} error={errors.phoneNumber}>
-						<input {...register("phoneNumber", { required: true })} type='text' name='phoneNumber' />
+
+					{/* STATE */}
+					<Field label={"State"} errorMessage={errors.billingAddress?.state?.message} cols={1}>
+						<div>
+							<input
+								{...register("billingAddress.state", { required: { value: true, message: "This field is required" } })}
+								type='text'
+								aria-invalid={errors.billingAddress?.state ? "true" : "false"}
+							/>
+						</div>
 					</Field>
-					<Field label={"Email"} error={errors.email}>
-						<input {...register("email", { required: true })} type='text' name='email' />
+
+					{/* ZIP CODE */}
+					<Field label={"Zip Code"} errorMessage={errors.billingAddress?.zipCode?.message} cols={1}>
+						<div>
+							<input
+								{...register("billingAddress.zipCode", {
+									required: { value: true, message: "This field is required" },
+								})}
+								type='text'
+								aria-invalid={errors.billingAddress?.zipCode ? "true" : "false"}
+							/>
+						</div>
 					</Field>
-					<Field label={"Street"} error={errors.street}>
-						<input {...register("street", { required: true })} type='text' />
-					</Field>
-					<Field label={"City"} error={errors.city} cols={1}>
-						<input {...register("city", { required: true })} type='text' name='city' />
-					</Field>
-					<Field label={"State"} error={errors.state} cols={1}>
-						<input {...register("state", { required: true })} type='text' name='state' />
-					</Field>
-					<Field label={"Zip Code"} error={errors.zipCode} cols={1}>
-						<input {...register("zipCode", { required: true })} type='text' name='zipCode' />
-					</Field>
-					<Field label={"Country"} error={errors.country} cols={1}>
-						<input {...register("country", { required: true })} type='text' name='country' />
+
+					{/* COUNTRY */}
+					<Field label={"Country"} errorMessage={errors.billingAddress?.country?.message} cols={1}>
+						<div>
+							<input
+								{...register("billingAddress.country", {
+									required: { value: true, message: "This field is required" },
+								})}
+								type='text'
+								aria-invalid={errors.billingAddress?.country ? "true" : "false"}
+							/>
+						</div>
 					</Field>
 				</div>
 			)}
-		</form>
+		</div>
 	);
 };
 export default BillingForm;

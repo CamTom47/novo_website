@@ -26,10 +26,10 @@ const CartCard = ({ item, idx }): React.JSX.Element => {
 	return (
 		<div
 			key={idx}
-			className='grid grid-cols-6 justify-start gap-x-4 gap-y-4 p-4 rounded-sm min-h-48 bg-white [&_p]:text-sm'>
+			className='grid grid-cols-6 justify-start gap-x-4 gap-y-4 p-4 rounded-sm min-h-48 bg-white xl:px-8 xl:px-8 [&_p]:text-sm'>
 			<img src={item.product.relatedObjects[0].imageData.url} className='col-span-2 w-full h-auto' />
 			<div className='col-span-4 flex flex-col gap-y-1'>
-				{/* Nmae */}
+				{/* Name */}
 				<Link className='font-semibold ' to={`/shop/${item.product.object.id}`}>
 					{item.product.object.itemData.name}
 				</Link>

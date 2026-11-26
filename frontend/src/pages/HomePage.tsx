@@ -22,7 +22,7 @@ const HomePage = (): React.JSX.Element => {
 				<img src='/products/novo-ceramics-product-photos-1.jpg' alt='' className="hidden xl:inline" />
 			</div>
 			<div className='flex justify-center bg-beige'>
-				<div className='flex flex-col px-2 gap-y-12 py-20 text-light-gray xl:px-12 xl:w-1/2'>
+				<div className='flex flex-col gap-y-12 py-20 text-light-gray xl:w-1/2'>
 					<h1 className='text-5xl font-medium font-muli xl:text-center'>Hello there.</h1>
 					<p className='text-sm'>
 						Lorem ipsum dolor sit amet consectetur, adipisicing elit. Doloremque magni temporibus magnam, similique

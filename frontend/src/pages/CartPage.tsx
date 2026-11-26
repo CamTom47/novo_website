@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import CartCard from "../components/CardCard";
+import CartCard from "../components/CartCard";
 import OrderSummary from "../components/OrderSummary";
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -40,7 +40,7 @@ const CartPage = (): React.JSX.Element => {
 				</div>
 			</div>
 			{/* Laptop breakpoint */}
-			<div className='bg-beige hidden w-full h-full justify-between xl:grid xl:grid-cols-2 gap-x-12 xl:px-100 xl:py-4'>
+			<div className='bg-beige hidden w-full h-full justify-between xl:grid xl:grid-cols-2 gap-x-12 xl: px-60 2xl:px-100 xl:py-4'>
 				<div className='overflow-y-scroll w-full pb-14 px-4 no-scrollbar'>
 					<div className='w-full gap-y-4 flex flex-col'>
 						{items.map((item, idx) => (

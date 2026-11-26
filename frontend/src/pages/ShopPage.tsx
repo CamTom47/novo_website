@@ -26,6 +26,7 @@ const ShopPage = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 	const [productData, setProductData] = useState<ProductData[]>([]);
 	const [productImages, setProductImages] = useState<ProductImage[]>([]);
+	const [isDropAvailable, setIsDropAvailable] = useState<Boolean>(true);
 
 	const navigate = useNavigate();
 
@@ -65,7 +66,7 @@ const ShopPage = (): React.JSX.Element => {
 
 	return (
 		<div className='flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
-			{productImageComponents}
+			{!isDropAvailable ? <h1>Drop Incoming</h1> : productImageComponents}
 		</div>
 	);
 };
