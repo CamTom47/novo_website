@@ -1,7 +1,9 @@
 /** -------------------------MODULES------------------------- **/
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
+import type { FocusEvent } from "react";
 import Field from "./Field";
-import type { UseFormSetValue } from "react-hook-form";
+import type { UseFormGetValues, UseFormSetValue } from "react-hook-form";
+import $ from "jquery";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -12,33 +14,31 @@ interface ShippingFormProps {
 	register: any;
 	errors: any;
 	setValue: UseFormSetValue<FormData>;
+	getValues: UseFormGetValues<FormData>;
 }
 
-interface FormData {
-	shippingAddress: {
-		firstName: string | undefined;
-		lastName: string | undefined;
-		phoneNumber: string | undefined;
-		email: string | undefined;
-		street: string | undefined;
-		city: string | undefined;
-		state: string | undefined;
-		zipCode: string | undefined;
-		country: string | undefined;
-	};
-}
-
-const ShippingForm = ({ register, errors, setValue }: ShippingFormProps): React.JSX.Element => {
+const ShippingForm = ({ register, errors, setValue, getValues }: ShippingFormProps): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 	const isMounted = useRef(false);
 
 	/** -------------------------FUNCTIONS------------------------- **/
 
+	/**
+	 * Format the data returned from Google's autocomplete field and update the validation registry with the parsed data from the new format.
+	 * @param newData - data being passed from google auto complete object.
+	 */
 	const updateInputFields = (newData: any) => {
-		setValue("shippingAddress.street", `${newData.streetNumber} ${newData.street}`, {
+		const formattedSteetAddress = `${newData.streetNumber} ${newData.street}`;
+		setValue("shippingAddress.street", formattedSteetAddress, {
 			shouldDirty: true,
 			shouldTouch: true,
 		});
+
+		//Strip the default value of the autocomplete field that sets upon selection of duplicate information
+		//and only leave the street data.
+		const $autoCompleteField = $("#shipping-street").children()[1];
+		$autoCompleteField.value = formattedSteetAddress;
+
 		setValue("shippingAddress.city", newData.city, { shouldDirty: true, shouldTouch: true });
 		setValue("shippingAddress.state", newData.state, { shouldDirty: true, shouldTouch: true });
 		setValue("shippingAddress.country", newData.country, { shouldDirty: true, shouldTouch: true });
@@ -75,6 +75,12 @@ const ShippingForm = ({ register, errors, setValue }: ShippingFormProps): React.
 			},
 		);
 
+		/**
+		 * Add a blur listener for when I user only updates the street field and does not select a
+		 * autocomplete suggestion.
+		 */
+		placeAutocomplete.addEventListener("blur", (e: FocusEvent<HTMLInputElement>) => () => updateStreetField(e));
+
 		const parseAddress = (components: any) => {
 			const get = (type: any, short: boolean = false) => {
 				const c = components.find((c: any) => c.types.includes(type));
@@ -93,6 +99,21 @@ const ShippingForm = ({ register, errors, setValue }: ShippingFormProps): React.
 			};
 		};
 	}
+
+	// Updates only the shippingAddress.street register value if it has changed.
+	const updateStreetField = (e: FocusEvent<HTMLInputElement>) => {
+		if (e.target.value !== null) {
+			const newStreetInput = e.target.value;
+			const oldStreetInput = getValues("shippingAddress.street");
+
+			if (newStreetInput === oldStreetInput) return;
+			else
+				setValue("shippingAddress.street", newStreetInput, {
+					shouldDirty: true,
+					shouldTouch: true,
+				});
+		}
+	};
 
 	/** -------------------------EFFECTS------------------------- **/
 
@@ -169,12 +190,25 @@ const ShippingForm = ({ register, errors, setValue }: ShippingFormProps): React.
 			{/* SHIPPING ADDRESS */}
 
 			<h2 className='col-span-2 text-md border-b'>Shipping Address</h2>
+
 			{/* STREET  */}
 			<div
 				id='shipping-street'
 				className={`flex flex-col [&_input]:border [&_input]:border-light-gray [&_input]:rounded [&_input]:p-2 [&_input]:bg-white [&_div]:flex [&_div]:flex-col [&_label]:text-sm [&_input]:text-sm col-span-${2}`}>
 				<label>Street</label>
 			</div>
+
+			{/* UNIT  */}
+			<Field label={"Unit"} errorMessage={errors.shippingAddress?.unit?.message} cols={1}>
+				<div>
+					<input
+						id={"shipping-unit"}
+						{...register("shippingAddress.unit")}
+						type='text'
+						aria-invalid={errors.shippingAddress?.unit ? "true" : "false"}
+					/>
+				</div>
+			</Field>
 
 			{/* CITY */}
 			<Field label={"City"} errorMessage={errors.shippingAddress?.city?.message} cols={1}>

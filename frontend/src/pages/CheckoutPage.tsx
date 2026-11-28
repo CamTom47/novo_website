@@ -1,5 +1,5 @@
 /** -------------------------MODULES------------------------- **/
-import React, { useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import { DevTool } from "@hookform/devtools";
@@ -12,33 +12,39 @@ import BillingForm from "../components/BillingForm";
 /** -------------------------STYLES------------------------- **/
 
 /** -------------------------INTERFACES------------------------- **/
-interface FormData {
-	shippingAddress: {
-		firstName: string;
-		lastName: string;
-		phoneNumber: string;
-		email: string;
-		street: string;
-		city: string;
-		state: string;
-		zipCode: string;
-		country: string;
-	};
-	billingAddress: {
-		firstName: string;
-		lastName: string;
-		phoneNumber: string;
-		email: string;
-		street: string;
-		city: string;
-		state: string;
-		zipCode: string;
-		country: string;
-	};
+declare global {
+	interface FormData {
+		shippingAddress: {
+			firstName: string;
+			lastName: string;
+			phoneNumber: string;
+			email: string;
+			street: string;
+			city: string;
+			state: string;
+			zipCode: string;
+			unit: string;
+			country: string;
+		};
+		billingAddress: {
+			firstName: string;
+			lastName: string;
+			phoneNumber: string;
+			email: string;
+			street: string;
+			city: string;
+			state: string;
+			zipCode: string;
+			unit: string;
+			country: string;
+		};
+	}
 }
 
 const CheckoutPage = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
+
+	const [billingMatchesShipping, setBillingmatchesShipping] = useState<boolean>(false);
 
 	/** -------------------------FUNCTIONS------------------------- **/
 
@@ -48,6 +54,7 @@ const CheckoutPage = (): React.JSX.Element => {
 		setValue,
 		formState: { errors },
 		control,
+		getValues,
 	} = useForm<FormData>({
 		reValidateMode: "onBlur",
 	});
@@ -58,13 +65,24 @@ const CheckoutPage = (): React.JSX.Element => {
 		console.log(errors);
 	};
 
+	useEffect(() => {
+		register("shippingAddress.street", { required: true });
+	}, []);
+
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
 		<div className='grid grid-cols-2 gap-x-12 items-start bg-beige w-full xl:px-80 2xl:px-100 xl:py-12 xl:h-fit'>
 			<form onSubmit={handleSubmit(onSubmit)} className='col-span-1 flex flex-col gap-y-12'>
-				<ShippingForm register={register} errors={errors} setValue={setValue}></ShippingForm>
-				<BillingForm register={register} errors={errors}></BillingForm>
+				<ShippingForm register={register} errors={errors} setValue={setValue} getValues={getValues}></ShippingForm>
+				<BillingForm
+					register={register}
+					errors={errors}
+					setValue={setValue}
+					getValues={getValues}
+					billingMatchesShipping={billingMatchesShipping}
+					setBillingmatchesShipping={setBillingmatchesShipping}
+					></BillingForm>
 				<button className='relative h-10 mt-12 place-self-start'>
 					<img src='/assets/button_clay.svg' alt='Novo Shop Link' className='w-full h-full' />
 					<p
