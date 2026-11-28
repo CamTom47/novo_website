@@ -85,3 +85,9 @@ button {
 		transform: rotate(-45deg);
 	}
 }
+/* Google Maps Component Styling */
+gmp-place-autocomplete {
+	color-scheme: light;
+	border: 1px solid var(--color-light-gray);
+	font-size: .875rem;
+}

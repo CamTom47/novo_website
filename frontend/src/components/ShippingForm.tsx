@@ -1,6 +1,7 @@
 /** -------------------------MODULES------------------------- **/
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import Field from "./Field";
+import type { UseFormSetValue } from "react-hook-form";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -10,16 +11,98 @@ import Field from "./Field";
 interface ShippingFormProps {
 	register: any;
 	errors: any;
+	setValue: UseFormSetValue<FormData>;
 }
 
-const ShippingForm = ({ register, errors }: ShippingFormProps): React.JSX.Element => {
+interface FormData {
+	shippingAddress: {
+		firstName: string | undefined;
+		lastName: string | undefined;
+		phoneNumber: string | undefined;
+		email: string | undefined;
+		street: string | undefined;
+		city: string | undefined;
+		state: string | undefined;
+		zipCode: string | undefined;
+		country: string | undefined;
+	};
+}
+
+const ShippingForm = ({ register, errors, setValue }: ShippingFormProps): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
+	const isMounted = useRef(false);
 
 	/** -------------------------FUNCTIONS------------------------- **/
 
+	const updateInputFields = (newData: any) => {
+		setValue("shippingAddress.street", `${newData.streetNumber} ${newData.street}`, {
+			shouldDirty: true,
+			shouldTouch: true,
+		});
+		setValue("shippingAddress.city", newData.city, { shouldDirty: true, shouldTouch: true });
+		setValue("shippingAddress.state", newData.state, { shouldDirty: true, shouldTouch: true });
+		setValue("shippingAddress.country", newData.country, { shouldDirty: true, shouldTouch: true });
+		setValue("shippingAddress.zipCode", newData.postalCode, { shouldDirty: true, shouldTouch: true });
+	};
+
+	async function setupGooglePlaceField(): Promise<void> {
+		// Request needed libraries.
+		const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
+		// Create the input HTML element, and append it.
+		const placeAutocomplete = new PlaceAutocompleteElement();
+		const shippingStreet = document.querySelector<HTMLInputElement>("#shipping-street");
+		shippingStreet?.appendChild(placeAutocomplete);
+
+		// Inject HTML UI.
+		const selectedPlaceTitle = document.createElement("p");
+		selectedPlaceTitle.textContent = "";
+		shippingStreet?.appendChild(selectedPlaceTitle);
+
+		const selectedPlaceInfo = document.createElement("pre");
+		selectedPlaceInfo.textContent = "";
+		shippingStreet?.appendChild(selectedPlaceInfo);
+
+		// Add the gmp-select listener, and display the results.
+		placeAutocomplete.addEventListener(
+			"gmp-select",
+			async ({ placePrediction }: google.maps.places.PlacePredictionSelectEvent) => {
+				const place = placePrediction.toPlace();
+				await place.fetchFields({
+					fields: ["displayName", "formattedAddress", "addressComponents"],
+				});
+				const address = parseAddress(place.addressComponents);
+				updateInputFields(address);
+			},
+		);
+
+		const parseAddress = (components: any) => {
+			const get = (type: any, short: boolean = false) => {
+				const c = components.find((c: any) => c.types.includes(type));
+				return c ? (short ? c.shortText : c.longText) : "";
+			};
+
+			return {
+				streetNumber: get("street_number"),
+				street: get("route"),
+				city: get("locality") || get("sublocality") || get("postal_town"),
+				state: get("administrative_area_level_1", true), // "WA"
+				stateLong: get("administrative_area_level_1"), // "Washington"
+				county: get("administrative_area_level_2"),
+				postalCode: get("postal_code"),
+				country: get("country", true),
+			};
+		};
+	}
+
 	/** -------------------------EFFECTS------------------------- **/
 
-	//TODO create a watcher for isSubmitting to run handleSubmit logic
+	useEffect(() => {
+		if (!isMounted.current) {
+			setupGooglePlaceField();
+			isMounted.current = true;
+			return;
+		}
+	}, []);
 
 	return (
 		<div className={"grid grid-cols-2 w-full h-fit rounded gap-x-12 gap-y-8"}>
@@ -84,22 +167,20 @@ const ShippingForm = ({ register, errors }: ShippingFormProps): React.JSX.Elemen
 			</Field>
 
 			{/* SHIPPING ADDRESS */}
+
 			<h2 className='col-span-2 text-md border-b'>Shipping Address</h2>
 			{/* STREET  */}
-			<Field label={"Street"} errorMessage={errors.shippingAddress?.street?.message}>
-				<div>
-					<input
-						{...register("shippingAddress.street", { required: { value: true, message: "This field is required" } })}
-						type='text'
-						aria-invalid={errors.shippingAddress?.street ? "true" : "false"}
-					/>
-				</div>
-			</Field>
+			<div
+				id='shipping-street'
+				className={`flex flex-col [&_input]:border [&_input]:border-light-gray [&_input]:rounded [&_input]:p-2 [&_input]:bg-white [&_div]:flex [&_div]:flex-col [&_label]:text-sm [&_input]:text-sm col-span-${2}`}>
+				<label>Street</label>
+			</div>
 
 			{/* CITY */}
 			<Field label={"City"} errorMessage={errors.shippingAddress?.city?.message} cols={1}>
 				<div>
 					<input
+						id={"shipping-city"}
 						{...register("shippingAddress.city", { required: { value: true, message: "This field is required" } })}
 						type='text'
 						aria-invalid={errors.shippingAddress?.city ? "true" : "false"}
@@ -111,20 +192,10 @@ const ShippingForm = ({ register, errors }: ShippingFormProps): React.JSX.Elemen
 			<Field label={"State"} errorMessage={errors.shippingAddress?.state?.message} cols={1}>
 				<div>
 					<input
+						id={"shipping-state"}
 						{...register("shippingAddress.state", { required: { value: true, message: "This field is required" } })}
 						type='text'
 						aria-invalid={errors.shippingAddress?.state ? "true" : "false"}
-					/>
-				</div>
-			</Field>
-
-			{/* ZIP CODE */}
-			<Field label={"Zip Code"} errorMessage={errors.shippingAddress?.zipCode?.message} cols={1}>
-				<div>
-					<input
-						{...register("shippingAddress.zipCode", { required: { value: true, message: "This field is required" } })}
-						type='text'
-						aria-invalid={errors.shippingAddress?.zipCode ? "true" : "false"}
 					/>
 				</div>
 			</Field>
@@ -133,9 +204,22 @@ const ShippingForm = ({ register, errors }: ShippingFormProps): React.JSX.Elemen
 			<Field label={"Country"} errorMessage={errors.shippingAddress?.country?.message} cols={1}>
 				<div>
 					<input
+						id={"shipping-country"}
 						{...register("shippingAddress.country", { required: { value: true, message: "This field is required" } })}
 						type='text'
 						aria-invalid={errors.shippingAddress?.country ? "true" : "false"}
+					/>
+				</div>
+			</Field>
+
+			{/* ZIP CODE */}
+			<Field label={"Zip Code"} errorMessage={errors.shippingAddress?.zipCode?.message} cols={1}>
+				<div>
+					<input
+						id={"shipping-zip"}
+						{...register("shippingAddress.zipCode", { required: { value: true, message: "This field is required" } })}
+						type='text'
+						aria-invalid={errors.shippingAddress?.zipCode ? "true" : "false"}
 					/>
 				</div>
 			</Field>
