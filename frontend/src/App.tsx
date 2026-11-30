@@ -1,5 +1,5 @@
 /** -------------------------MODULES------------------------- **/
-import React, { use, useContext } from "react";
+import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
@@ -16,6 +16,9 @@ import ProductPage from "./pages/ProductPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import CartPage from "./pages/CartPage";
 import PaymentPage from "./pages/PaymentPage";
+import AdminLogin from "./pages/AdminLogin";
+
+import { AdminProvider } from "./context/AdminContext";
 
 /** -------------------------STYLES------------------------- **/
 
@@ -24,27 +27,34 @@ import PaymentPage from "./pages/PaymentPage";
 const App = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 
+	/** -------------------------GLOBAL VARIABLES------------------------- **/
+
 	/** -------------------------FUNCTIONS------------------------- **/
 
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
 		<div className='h-dvh flex flex-col justify-start items-center overflow-x-clip'>
-			<CartProvider>
-				<Navbar></Navbar>
-				<Routes>
-					<Route path='/' element={<HomePage />} />
-					<Route path='/shop' element={<ShopPage />} />
-					<Route path='/shop/:productId' element={<ProductPage />} />
-					<Route path='/cart' element={<CartPage />} />
-					<Route path='/about' element={<AboutPage />} />
-					<Route path='/gallery' element={<GalleryPage />} />
-					<Route path='/checkout' element={<CheckoutPage />} />
-					<Route path='/checkout/payment' element={<PaymentPage />} />
-					<Route path='/*' element={<NotFoundPage />} />
-				</Routes>
-				<Footer></Footer>
-			</CartProvider>
+			<AdminProvider>
+				<CartProvider>
+					<Navbar></Navbar>
+					<Routes>
+						<Route path='/' element={<HomePage />} />
+						<Route path='/shop' element={<ShopPage />} />
+						<Route path='/shop/:productId' element={<ProductPage />} />
+						<Route path='/cart' element={<CartPage />} />
+						<Route path='/about' element={<AboutPage />} />
+						<Route path='/gallery' element={<GalleryPage />} />
+						<Route path='/checkout' element={<CheckoutPage />} />
+						<Route path='/checkout/payment' element={<PaymentPage />} />
+						<Route path='/contact' element={<ContactPage />} />
+						{/* TODO update admin path */}
+						<Route path='/login' element={<AdminLogin />} />
+						<Route path='/*' element={<NotFoundPage />} />
+					</Routes>
+					<Footer></Footer>
+				</CartProvider>
+			</AdminProvider>
 		</div>
 	);
 };

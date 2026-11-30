@@ -9,7 +9,7 @@ import React from "react";
 
 interface FieldProps {
 	label: string;
-	errorMessage: string | undefined;
+	errorMessage?: string | undefined;
 	children: React.JSX.Element;
 	cols?: number;
 	id?: string;

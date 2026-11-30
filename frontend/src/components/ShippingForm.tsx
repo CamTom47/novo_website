@@ -149,7 +149,7 @@ const ShippingForm = ({ register, errors, setValue, getValues }: ShippingFormPro
 						})}
 						type='text'
 						aria-invalid={errors.shippingAddress?.lastName ? "true" : "false"}
-					/>
+					/>		
 				</div>
 			</Field>
 
@@ -160,7 +160,7 @@ const ShippingForm = ({ register, errors, setValue, getValues }: ShippingFormPro
 						{...register("shippingAddress.phoneNumber", {
 							required: { value: true, message: "Phone number is required" },
 							pattern: {
-								value: /(?:[0-9\-\\(\\)\\/.]\s?){6,15}[0-9]{1}$/,
+								value: /(?:[0-9\-\\(\\)\\/.]\s?){9,15}[0-9]{1}$/,
 								message: "Enter a valid phone number",
 							},
 						})}

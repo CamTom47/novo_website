@@ -15,6 +15,7 @@ interface ShippingFormData {
 	city: string;
 	state: string;
 	zipCode: string;
+	unit: string;
 	country: string;
 }
 
@@ -23,6 +24,7 @@ interface BillingFormData extends ShippingFormData {
 }
 
 export const CheckoutContext = createContext(null);
+
 const [shippingData, setShippingData] = useState<ShippingFormData>({
 	firstName: "",
 	lastName: "",
@@ -32,6 +34,7 @@ const [shippingData, setShippingData] = useState<ShippingFormData>({
 	city: "",
 	state: "",
 	zipCode: "",
+	unit: "",
 	country: "",
 });
 
@@ -45,6 +48,7 @@ const [billingData, setBillingData] = useState<BillingFormData>({
 	city: "",
 	state: "",
 	zipCode: "",
+	unit: "",
 	country: "",
 });
 

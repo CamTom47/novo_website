@@ -60,9 +60,9 @@ const CheckoutPage = (): React.JSX.Element => {
 	});
 
 	const onSubmit: SubmitHandler<FormData> = (data: FormData, e) => {
-		e?.preventDefault();
 		console.log("formData", data);
-		console.log(errors);
+		// e?.preventDefault();
+		// console.log(errors);
 	};
 
 	useEffect(() => {
@@ -83,7 +83,7 @@ const CheckoutPage = (): React.JSX.Element => {
 					billingMatchesShipping={billingMatchesShipping}
 					setBillingmatchesShipping={setBillingmatchesShipping}
 					></BillingForm>
-				<button className='relative h-10 mt-12 place-self-start'>
+				<button className='relative h-10 mt-12 place-self-start' type="submit">
 					<img src='/assets/button_clay.svg' alt='Novo Shop Link' className='w-full h-full' />
 					<p
 						className='absolute flex items-center justify-center w-full h-full text-lg top-0 left-0 text-nowrap text-clay '
