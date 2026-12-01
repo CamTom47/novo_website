@@ -8,6 +8,7 @@ interface AdminProviderProps {
 
 interface AdminContext {
 	isAdminSubdomain: boolean;
+	isLoggedIn: boolean;
 }
 
 export const AdminContext = createContext<AdminContext | null>(null);
@@ -18,16 +19,20 @@ export function AdminProvider({ children }: AdminProviderProps) {
 	const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 	const PRODUCT_ENV = import.meta.env.VITE_ENVIRONMENT === "PROD";
 	const domain = PRODUCT_ENV ? "novo" : "localhost:5173";
+	const [pathname, setPathName] = useState<string>(window.location.pathname); //TODO make this reactive to useEffect
 
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		if (isAdminSubdomain && !isLoggedIn) {
-			if (window.location.href !== `http://admin.${domain}/login`) {
-				window.location.href = `http://admin.${domain}/login`;
-			}
+		if (isAdminSubdomain) {
+			if (!isLoggedIn) redirectToAdminLogin();
 		}
-	}, []);
+	}, [pathname]);
+
+	const redirectToAdminLogin = () => {
+		if (window.location.href !== `http://admin.${domain}/login`) window.location.href = `http://admin.${domain}/login`;
+	};
+
 	return <AdminContext.Provider value={{ isAdminSubdomain }}>{children}</AdminContext.Provider>;
 }
 
