@@ -27,24 +27,30 @@ const ShopPage = (): React.JSX.Element => {
 	const [productData, setProductData] = useState<ProductData[]>([]);
 	const [productImages, setProductImages] = useState<ProductImage[]>([]);
 	const [isDropAvailable, setIsDropAvailable] = useState<Boolean>(true);
+	const [errors, setErrors] = useState<{ message: string } | null>(null);
 
 	const navigate = useNavigate();
 
 	/** -------------------------FUNCTIONS------------------------- **/
 
 	const getAllProducts = async () => {
-		const response: any = await SquareApi.findAllProducts();
-		const products = response.data.objects;
+		try {
+			const response: any = await SquareApi.findAllProducts();
+			const products = response.data.objects;
 
-		//Map through the products and add the main image from the relatedObjects object as a key/value pair. This helps return consistent image ordering on the shop page
-		const newProducts = products.map((product: ProductData) => ({
-			...product,
-			mainImage: response.data.relatedObjects.find(
-				(relatedObjects: ProductImage) => relatedObjects.id === product.itemData.imageIds[0],
-			),
-		}));
+			//Map through the products and add the main image from the relatedObjects object as a key/value pair. This helps return consistent image ordering on the shop page
+			const newProducts = products.map((product: ProductData) => ({
+				...product,
+				mainImage: response.data.relatedObjects.find(
+					(relatedObjects: ProductImage) => relatedObjects.id === product.itemData.imageIds[0],
+				),
+			}));
 
-		setProductData(newProducts as ProductData[]);
+			setProductData(newProducts as ProductData[]);
+		} catch (err) {
+			setErrors({message: "An error occurred when loading this page. Please refresh."})
+			throw new Error("products not loading");
+		}
 	};
 
 	const handleReroute = (e: React.MouseEvent<HTMLAnchorElement>, image: ProductImage) => {
@@ -65,8 +71,14 @@ const ShopPage = (): React.JSX.Element => {
 	));
 
 	return (
-		<div className='flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
-			{!isDropAvailable ? <h1>Drop Incoming</h1> : productImageComponents}
+		<div className='h-full flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
+			{errors !== null && errors.message !== "" ? (
+				<p>{errors?.message}</p>
+			) : !isDropAvailable ? (
+				<h1>Drop Incoming</h1>
+			) : (
+				productImageComponents
+			)}
 		</div>
 	);
 };

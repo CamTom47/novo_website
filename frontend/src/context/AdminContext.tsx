@@ -16,7 +16,7 @@ export const AdminContext = createContext<AdminContext | null>(null);
 export function AdminProvider({ children }: AdminProviderProps) {
 	const hostname = window.location.hostname;
 	const [isAdminSubdomain, setIsAdminSubdomain] = useState<boolean>(hostname.startsWith("admin") || false);
-	const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+	const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 	const PRODUCT_ENV = import.meta.env.VITE_ENVIRONMENT === "PROD";
 	const domain = PRODUCT_ENV ? "novo" : "localhost:5173";
 	const [pathname, setPathName] = useState<string>(window.location.pathname); //TODO make this reactive to useEffect
