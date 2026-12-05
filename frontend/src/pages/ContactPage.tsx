@@ -38,12 +38,11 @@ const ContactPage = (): React.JSX.Element => {
 		<div className='px-2 grid grid-cols-2 gap-x-12 h-fit w-full xl:px-100 xl:py-24'>
 			<form
 				onSubmit={handleSubmit(onSubmit)}
-				className='col-span-2 flex flex-col gap-y-2 text-brown justify-center items-start xl:col-span-1 fit py-12'>
+				className='col-span-2 flex flex-col gap-y-4 text-brown justify-center items-start xl:col-span-1 fit py-12'>
 				<div className='w-full'>
-					<p className='text-lg font-medium'>Name</p>
 					<div className='w-full flex justify-between gap-x-4'>
 						<div className='flex flex-col w-full gap-y-2 text-xs font-light'>
-							<label htmlFor='firstName'>First Name (required)</label>
+							<label htmlFor='firstName'>First Name *</label>
 							{errors.firstName?.type === "required" && <p className='text-red-500'>This field is required</p>}
 							<input
 								{...register("firstName", { required: true })}
@@ -55,7 +54,7 @@ const ContactPage = (): React.JSX.Element => {
 							/>
 						</div>
 						<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
-							<label htmlFor='lastname'>Last Name (required)</label>
+							<label htmlFor='lastname'>Last Name*</label>
 							{errors.lastName?.type === "required" && <p className='text-red-500'>This field is required</p>}
 							<input
 								{...register("lastName", { required: true })}
@@ -69,8 +68,8 @@ const ContactPage = (): React.JSX.Element => {
 					</div>
 				</div>
 				<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
-					<label htmlFor='email' className='text-lg font-medium'>
-						Email Address <span className='text-xs font-light'>(required)</span>
+					<label htmlFor='email' className='font-medium'>
+						Email Address<span className='text-xs font-light'>*</span>
 					</label>
 					{errors.email?.type === "required" && <p className='text-red-500'>This field is required</p>}
 					{errors.email?.type === "pattern" && <p className='text-red-500'>Invalid Email</p>}
@@ -85,8 +84,8 @@ const ContactPage = (): React.JSX.Element => {
 					/>
 				</div>
 				<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
-					<label htmlFor='subject' className='text-lg font-medium'>
-						Subject <span className='text-xs font-light'>(required)</span>
+					<label htmlFor='subject' className='font-medium'>
+						Subject<span className='text-xs font-light'>*</span>
 					</label>
 					{errors.subject?.type === "required" && <p className='text-red-500'>This field is required</p>}
 					<input
@@ -99,8 +98,8 @@ const ContactPage = (): React.JSX.Element => {
 					/>
 				</div>
 				<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
-					<label htmlFor='message' className='text-lg font-medium'>
-						Message <span className='text-xs font-light'>(required)</span>
+					<label htmlFor='message' className='font-medium'>
+						Message<span className='text-xs font-light'>*</span>
 					</label>
 					{errors.message?.type === "required" && <p className='text-red-500'>This field is required</p>}
 

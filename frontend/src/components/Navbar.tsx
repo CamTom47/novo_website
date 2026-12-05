@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import ShoppingNav from "./ShoppingNav";
+import { SignOutButton, useAuth } from "@clerk/react";
+import { useAdmin } from "../context/AdminContext";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -14,14 +16,15 @@ const Navbar = (): React.JSX.Element => {
 	const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
 
 	const location = useLocation();
+
+	const { isAdminSubdomain } = useAdmin();
+	const { isSignedIn } = useAuth();
 	/** -------------------------FUNCTIONS------------------------- **/
 	const toggleIsNavOpen = () => {
 		setIsNavOpen(!isNavOpen);
 	};
 
 	/** -------------------------EFFECTS------------------------- **/
-
-	useEffect(() => {}, []);
 
 	return (
 		<div className='relative grid grid-cols-3 w-full h-fit justify-center items-center py-12 bg-white xl:flex xl:flex-col xl:h-fit xl:py-8 xl:max-h-70'>
@@ -72,6 +75,7 @@ const Navbar = (): React.JSX.Element => {
 					className={location.pathname === "/contact" ? "font-semibold" : ""}>
 					Contact
 				</NavLink>
+				{isAdminSubdomain && isSignedIn && <SignOutButton></SignOutButton>}
 			</div>
 			<ShoppingNav></ShoppingNav>
 		</div>

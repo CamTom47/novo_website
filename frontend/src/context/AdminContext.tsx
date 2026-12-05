@@ -1,6 +1,7 @@
-import { createContext, useState, useContext, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { createContext, useState, useContext, useEffect, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router";
 import type { ReactNode } from "react";
+import { useAuth, useUser } from "@clerk/react";
 
 interface AdminProviderProps {
 	children: ReactNode;
@@ -16,24 +17,31 @@ export const AdminContext = createContext<AdminContext | null>(null);
 export function AdminProvider({ children }: AdminProviderProps) {
 	const hostname = window.location.hostname;
 	const [isAdminSubdomain, setIsAdminSubdomain] = useState<boolean>(hostname.startsWith("admin") || false);
-	const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 	const PRODUCT_ENV = import.meta.env.VITE_ENVIRONMENT === "PROD";
 	const domain = PRODUCT_ENV ? "novo" : "localhost:5173";
-	const [pathname, setPathName] = useState<string>(window.location.pathname); //TODO make this reactive to useEffect
+
+	const { isSignedIn, isLoaded } = useAuth();
+	const user = useUser();
 
 	const navigate = useNavigate();
+	const { pathname } = useLocation();
 
 	useEffect(() => {
-		if (isAdminSubdomain) {
-			if (!isLoggedIn) redirectToAdminLogin();
+		if (!isAdminSubdomain) return;
+		if (!isLoaded) return;
+
+		if (!isSignedIn && pathname !== "/login") {
+			navigate("/login", { replace: true });
 		}
-	}, [pathname]);
+	}, [pathname, isLoaded, isSignedIn, navigate]);
 
-	const redirectToAdminLogin = () => {
-		if (window.location.href !== `http://admin.${domain}/login`) window.location.href = `http://admin.${domain}/login`;
-	};
+	const value = useMemo(() => ({ isAdminSubdomain, isLoggedIn: !!isSignedIn }), [isSignedIn]);
 
-	return <AdminContext.Provider value={{ isAdminSubdomain }}>{children}</AdminContext.Provider>;
+	return (
+		<AdminContext.Provider value={ value }>
+			{!isLoaded && isAdminSubdomain ? <div>Loading</div> : children}
+		</AdminContext.Provider>
+	);
 }
 
 export function useAdmin() {
