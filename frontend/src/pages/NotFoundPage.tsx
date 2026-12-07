@@ -1,5 +1,5 @@
 /** -------------------------MODULES------------------------- **/
-import React from 'react'
+import React from "react";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -8,16 +8,16 @@ import React from 'react'
 /** -------------------------INTERFACES------------------------- **/
 
 const NotFoundPage = (): React.JSX.Element => {
-/** -------------------------STATE------------------------- **/
+	/** -------------------------STATE------------------------- **/
 
-/** -------------------------FUNCTIONS------------------------- **/
+	/** -------------------------FUNCTIONS------------------------- **/
 
-/** -------------------------EFFECTS------------------------- **/
+	/** -------------------------EFFECTS------------------------- **/
 
-return (
-<div>
-    <p>Page not found</p>
-</div>
-)
-}
-export default NotFoundPage
+	return (
+		<div>
+			<p>Page not found</p>
+		</div>
+	);
+};
+export default NotFoundPage;

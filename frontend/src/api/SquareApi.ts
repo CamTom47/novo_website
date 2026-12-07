@@ -44,7 +44,7 @@ class SquareApi {
 			return err;
 		}
 	};
-	static startAnOrder = async (data) => {
+	static startAnOrder = async (data: any) => {
 		try {
 			const response = await this.request("orders", data, "post");
 			return response;

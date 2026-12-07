@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@clerk/react": "^6.20.1",
+    "@marsidev/react-turnstile": "1.6.4",
     "@square/web-sdk": "^2.1.0",
     "@tailwindcss/vite": "^4.2.2",
     "axios": "^1.14.0",
@@ -20,7 +21,6 @@
     "react-hook-form": "^7.79.0",
     "react-router-dom": "^7.13.1",
     "react-square-web-payments-sdk": "^3.3.0",
-    "resend": "^6.42.0",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
