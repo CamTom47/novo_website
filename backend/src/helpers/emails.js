@@ -21,7 +21,7 @@ const normalizeEmail = (email) => email.trim().toLowerCase();
 
 const allowConfirmation = (email) => {
 	const key = email.trim().toLowerCase();
-	const now = new Date.now();
+	const now = new Date().now
 	const last = recentRecipients.get(key);
 
 	if (last && now - last < recipientCooldownMs) return false;

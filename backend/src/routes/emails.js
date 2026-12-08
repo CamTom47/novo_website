@@ -1,7 +1,7 @@
 import express from "express";
 import { Resend } from "resend";
-import ipLimiter from "src/middleware/ipLimiter";
-import { escapeHtml, allowConfirmation, releaseConfirmation } from "../helpers/emails";
+import ipLimiter from "../middleware/ipLimiter.js";
+import { escapeHtml, allowConfirmation, releaseConfirmation } from "../helpers/emails.js";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const router = express.Router();
@@ -18,6 +18,7 @@ const router = express.Router();
 router.post("/", ipLimiter, async (req, res, next) => {
 	try {
 		const emailData = req.body;
+		// console.log("emailData", emailData);
 
 		if (!allowConfirmation(emailData.email)) {
 			res

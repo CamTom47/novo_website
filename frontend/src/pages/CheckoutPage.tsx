@@ -2,7 +2,8 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
-import { DevTool } from "@hookform/devtools";
+
+
 
 /** -------------------------COMPONENTS------------------------- **/
 import ShippingForm from "../components/ShippingForm";
@@ -93,7 +94,6 @@ const CheckoutPage = (): React.JSX.Element => {
 				</button>
 			</form>
 			<OrderSummary></OrderSummary>
-			<DevTool control={control} /> {/* set up the dev tool */}
 		</div>
 	);
 };

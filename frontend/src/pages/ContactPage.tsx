@@ -1,11 +1,12 @@
 /** -------------------------MODULES------------------------- **/
 import React, { useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
-import EmailApi from "../api/EmailAPI";
+import EmailApi from "../api/EmailApi";
 import { useNavigate } from "react-router";
 import { Turnstile } from "@marsidev/react-turnstile";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import { DevTool } from "@hookform/devtools";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -27,6 +28,8 @@ const ContactPage = (): React.JSX.Element => {
 		register,
 		handleSubmit,
 		watch,
+		setValue,
+		control,
 		formState: { errors },
 	} = useForm<Email>({
 		defaultValues: {
@@ -38,6 +41,7 @@ const ContactPage = (): React.JSX.Element => {
 					Phasellus lacinia gravida risus sed ullamcorper. Cras a turpis dolor. Ut accumsan risus a maximus hendrerit. Sed sed purus blandit, mollis quam ut, lobortis sem. Pellentesque pharetra justo quis convallis eleifend. Integer ut erat quis orci consequat mollis et eu magna. Sed sed justo arcu. Curabitur a facilisis mauris, at congue sapien. Duis eu sem fringilla, lacinia metus ut, tincidunt magna.
 					Aenean viverra dictum ex sit amet vehicula. Vestibulum aliquet tortor ante, at malesuada justo porta sit amet. Aliquam erat volutpat. Maecenas varius porttitor lacus, et suscipit elit fermentum ac. Nam lacinia, nunc vel blandit malesuada, urna lectus posuere risus, eu gravida sapien sem id magna. Proin nec lorem ut purus ultrices ullamcorper. Ut in rutrum sapien, ac suscipit orci. Pellentesque euismod cursus vehicula. Nullam imperdiet, risus vitae ullamcorper facilisis, nisl tellus porttitor mauris, et placerat sapien elit vitae purus. Suspendisse orci quam, bibendum sagittis congue nec, placerat non tellus. Donec rutrum arcu in risus pellentesque, quis dignissim sapien vehicula. Quisque semper at magna vel faucibus. Vestibulum vehicula vitae augue non pharetra.
 					Vestibulum ornare mi nec metus dapibus placerat. Nulla quis aliquet enim. Praesent quis eros eu orci blandit venenatis. Donec ex lacus, ullamcorper eu dolor eu, gravida rutrum ipsum. Vivamus tempor nulla ante, vel rutrum neque suscipit vitae. Maecenas ut posuere dui. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Aenean ac nisl tristique, facilisis quam ut, semper turpis.`,
+			turnstileToken: "",
 		},
 		mode: "onSubmit",
 	});
@@ -47,10 +51,15 @@ const ContactPage = (): React.JSX.Element => {
 		try {
 			e?.preventDefault();
 			const token = turnstileRef.current?.getResponse();
-			await EmailApi.sendEmail({ ...data, turnStileToken: token });
-			// navigate("/");
+			// console.log("turnsile token", token);
+			await EmailApi.sendEmail({ ...data });
 		} catch (err) {
 			console.error(err);
+		} finally {
+			// Tokens are single-use, so always get a fresh one after a submit attempt
+			setValue("turnstileToken", "");
+			turnStileKey.current?.reset();
+			navigate("/");
 		}
 	};
 
@@ -59,7 +68,6 @@ const ContactPage = (): React.JSX.Element => {
 	return (
 		<div className='px-2 grid grid-cols-2 gap-x-12 h-fit w-full xl:px-100 xl:py-24'>
 			<script src='https://challenges.cloudflare.com/turnstile/v0/api.js' async defer></script>
-
 			<form
 				onSubmit={handleSubmit(onSubmit)}
 				className='col-span-2 flex flex-col gap-y-4 text-brown justify-center items-start xl:col-span-1 fit py-12'>
@@ -136,7 +144,19 @@ const ContactPage = (): React.JSX.Element => {
 						aria-invalid={errors?.body ? "true" : "false"}
 					/>
 				</div>
-				<Turnstile siteKey={turnStileKey}></Turnstile>
+				<Controller
+					name='turnstileToken'
+					control={control}
+					rules={{ required: true }}
+					render={({ field }) => (
+						<Turnstile
+							ref={turnstileRef}
+							siteKey={turnStileKey}
+							onSuccess={(token) => field.onChange(token)}
+							onExpire={() => field.onChange("")}
+							onError={() => field.onChange("")}
+						/>
+					)}></Controller>
 				<a href='/shop' className='w-full flex justify-center relative h-10 mt-6 xl:justify-startL'>
 					<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-full' />
 					<button
@@ -148,6 +168,7 @@ const ContactPage = (): React.JSX.Element => {
 				</a>{" "}
 			</form>
 			<img src='/products/novo-ceramics-product-photos-32.jpg' alt='Ceramics example' className='hidden xl:visible' />
+			<DevTool control={control} /> {/* set up the dev tool */}
 		</div>
 	);
 };

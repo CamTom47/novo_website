@@ -8,7 +8,7 @@ declare global {
 		email: string;
 		subject: string;
 		body: string;
-		turnStileToken?: string;
+		turnstileToken?: string;
 	}
 }
 
