@@ -9,6 +9,7 @@ declare global {
 		subject: string;
 		body: string;
 		turnstileToken?: string;
+		website?: string;
 	}
 }
 

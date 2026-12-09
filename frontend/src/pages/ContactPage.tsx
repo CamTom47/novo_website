@@ -129,6 +129,12 @@ const ContactPage = (): React.JSX.Element => {
 						aria-invalid={errors?.subject ? "true" : "false"}
 					/>
 				</div>
+				<div className='absolute left-[-9999px] z-[-1]'>
+					<label htmlFor='website'>
+						Website
+						<input type="text" {...register("website", { required: false })} tabindex='-1' autocomplete='off' />
+					</label>
+				</div>
 				<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
 					<label htmlFor='message' className='font-medium'>
 						Message<span className='text-xs font-light'>*</span>
