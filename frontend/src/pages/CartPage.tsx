@@ -26,7 +26,7 @@ const CartPage = (): React.JSX.Element => {
 				<div className=' w-full '>
 					<div className='w-full gap-y-2 flex py-4 flex-col'>
 						{items.map((item, idx) => (
-							<CartCard item={item} idx={idx} />
+							<CartCard key={idx} item={item} idx={idx} />
 						))}
 					</div>
 				</div>

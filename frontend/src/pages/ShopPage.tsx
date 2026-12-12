@@ -1,7 +1,8 @@
 /** -------------------------MODULES------------------------- **/
 import React, { useEffect, useState } from "react";
 import SquareApi from "../api/SquareApi";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -29,6 +30,8 @@ const ShopPage = (): React.JSX.Element => {
 	const [isDropAvailable, setIsDropAvailable] = useState<Boolean>(true);
 	const [errors, setErrors] = useState<{ message: string } | null>(null);
 
+	const { addItem } = useCart();
+
 	const navigate = useNavigate();
 
 	/** -------------------------FUNCTIONS------------------------- **/
@@ -48,7 +51,7 @@ const ShopPage = (): React.JSX.Element => {
 
 			setProductData(newProducts as ProductData[]);
 		} catch (err) {
-			setErrors({message: "An error occurred when loading this page. Please refresh."})
+			setErrors({ message: "An error occurred when loading this page. Please refresh." });
 			throw new Error("products not loading");
 		}
 	};
@@ -65,13 +68,25 @@ const ShopPage = (): React.JSX.Element => {
 	}, []);
 
 	const productImageComponents = productData.map((product: ProductData, idx: number) => (
-		<a onClick={(e) => handleReroute(e, product.mainImage)} key={idx} target='#'>
-			<img src={product.mainImage.imageData.url} alt='' />
-		</a>
+		<div key={idx} className="flex flex-col">
+			<a onClick={(e) => handleReroute(e, product.mainImage)} target='#'>
+				<img src={product.mainImage.imageData.url} alt='' />
+			</a>
+			<div className="relative ">
+				<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-full scale-50' />
+				<button
+					type='button'
+					className='absolute w-full h-full text-lg text-nowrap left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-brown '
+					style={{ fontFamily: "cheap-pine-sans, sans-serif", fontStyle: "normal", fontWeight: 400 }}
+					onClick={() => addItem(product)}>
+					ADD TO CART
+				</button>
+			</div>
+		</div>
 	));
 
 	return (
-		<div className='h-full flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
+		<div className='h-fit flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
 			{errors !== null && errors.message !== "" ? (
 				<p>{errors?.message}</p>
 			) : !isDropAvailable ? (

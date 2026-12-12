@@ -6,7 +6,6 @@ import EmailApi from "../api/EmailApi";
 import { useNavigate } from "react-router";
 import { Turnstile } from "@marsidev/react-turnstile";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
-import { DevTool } from "@hookform/devtools";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -132,10 +131,10 @@ const ContactPage = (): React.JSX.Element => {
 				<div className='absolute left-[-9999px] z-[-1]'>
 					<label htmlFor='website'>
 						Website
-						<input type="text" {...register("website", { required: false })} tabindex='-1' autocomplete='off' />
+						<input type='text' {...register("website", { required: false })} tabindex='-1' autocomplete='off' />
 					</label>
 				</div>
-				<div className='flex flex-col  w-full gap-y-2 text-xs font-light'>
+				<div className='flex flex-col w-full gap-y-2 text-xs font-light'>
 					<label htmlFor='message' className='font-medium'>
 						Message<span className='text-xs font-light'>*</span>
 					</label>
@@ -150,19 +149,21 @@ const ContactPage = (): React.JSX.Element => {
 						aria-invalid={errors?.body ? "true" : "false"}
 					/>
 				</div>
-				<Controller
-					name='turnstileToken'
-					control={control}
-					rules={{ required: true }}
-					render={({ field }) => (
-						<Turnstile
-							ref={turnstileRef}
-							siteKey={turnStileKey}
-							onSuccess={(token) => field.onChange(token)}
-							onExpire={() => field.onChange("")}
-							onError={() => field.onChange("")}
-						/>
-					)}></Controller>
+				<div className="w-full flex justify-center">
+					<Controller
+						name='turnstileToken'
+						control={control}
+						rules={{ required: true }}
+						render={({ field }) => (
+							<Turnstile
+								ref={turnstileRef}
+								siteKey={turnStileKey}
+								onSuccess={(token) => field.onChange(token)}
+								onExpire={() => field.onChange("")}
+								onError={() => field.onChange("")}
+							/>
+						)}></Controller>
+				</div>
 				<a href='/shop' className='w-full flex justify-center relative h-10 mt-6 xl:justify-startL'>
 					<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-full' />
 					<button
@@ -174,7 +175,6 @@ const ContactPage = (): React.JSX.Element => {
 				</a>{" "}
 			</form>
 			<img src='/products/novo-ceramics-product-photos-32.jpg' alt='Ceramics example' className='hidden xl:visible' />
-			<DevTool control={control} /> {/* set up the dev tool */}
 		</div>
 	);
 };

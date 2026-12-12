@@ -2,34 +2,77 @@
 import { createContext, useCallback, useEffect, useState, useContext } from "react";
 import type { ReactNode } from "react";
 
-interface ProductData {
-	id: String;
-	itemData: {
-		imageIds: number[];
-	};
-	mainImage: ProductImage;
-}
-interface ProductImage {
-	id: number;
-	imageData: {
-		url: string;
-	};
-}
+declare global {
+	interface ProductData {
+		id: number;
+		itemData: {
+			imageIds: number[];
+			variations?: Variation[];
+			description?: string;
+			name?: string;
+		};
+		relatedObjects?: RelatedObject[];
+		mainImage: ProductImage;
+	}
 
-interface CartProviderProps {
-	children: ReactNode;
-}
+	interface Variation {
+		"type": string;
+		"id": string;
+		"updated_at": Date;
+		"created_at": Date;
+		"version": number;
+		"is_deleted": boolean;
+		"present_at_all_locations": boolean;
+		"item_variation_data": {
+			"item_id": string;
+			"name": string;
+			"ordinal": number;
+			"pricing_type": string;
+			"price_money": {
+				"amount": number;
+				"currency": string;
+			};
+			"track_inventory": boolean;
+			"sellable": boolean;
+			"stockable": boolean;
+		};
+	}
 
-interface CartContext {
-	items: CartItem[];
-	addItem: (product: ProductData) => void;
-	removeItem: (id: String) => void;
-	totalQnty: number;
-	cartTotal: number;
-}
-interface CartItem {
-	product: ProductData;
-	qnty: number;
+	interface RelatedObject {
+		"type": string;
+		"id": string;
+		"updated_at": Date;
+		"created_at": Date;
+		"version": number;
+		"is_deleted": boolean;
+		"present_at_all_locations": boolean;
+		"image_data": {
+			"name": string;
+			"url": string;
+		};
+	}
+	interface ProductImage {
+		id: number;
+		imageData: {
+			url: string;
+		};
+	}
+
+	interface CartProviderProps {
+		children: ReactNode;
+	}
+
+	interface CartContext {
+		items: CartItem[];
+		addItem: (product: ProductData) => void;
+		removeItem: (id: number) => void;
+		totalQnty: number;
+		cartTotal: number;
+	}
+	interface CartItem {
+		product: ProductData;
+		qnty: number;
+	}
 }
 
 export const CartContext = createContext<CartContext | null>(null);
@@ -41,22 +84,28 @@ export function CartProvider({ children }: CartProviderProps) {
 
 	//TODO instantiate cart from local host if avaiable
 
-	const addItem = useCallback((product: ProductData) => {
-		setItems((currentItems) => {
-			//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
-			// const existing = currentItems.find( i => i.id === product.id)
-			const updated = [...currentItems, { product, qnty: 1 }];
-			localStorage.setItem("cart", JSON.stringify(updated));
-			return updated;
-		});
-	}, [items]);
+	const addItem = useCallback(
+		(product: ProductData) => {
+			setItems((currentItems) => {
+				//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
+				// const existing = currentItems.find( i => i.id === product.id)
+				const updated = [...currentItems, { product, qnty: 1 }];
+				localStorage.setItem("cart", JSON.stringify(updated));
+				return updated;
+			});
+		},
+		[items],
+	);
 
-	const removeItem = useCallback((id: String) => {
-		const cartData = items.filter((item) => item.product.object.id !== id);
-		setItems(cartData);
-		if (items.length === 0) localStorage.clear();
-		else localStorage.setItem("cart", JSON.stringify(cartData));
-	}, [items]);
+	const removeItem = useCallback(
+		(id: number) => {
+			const cartData = items.filter((item) => item.product.id !== id);
+			setItems(cartData);
+			if (items.length === 0) localStorage.clear();
+			else localStorage.setItem("cart", JSON.stringify(cartData));
+		},
+		[items],
+	);
 
 	useEffect(() => {
 		if (items.length === 0) {
@@ -80,19 +129,22 @@ export function CartProvider({ children }: CartProviderProps) {
 	}, [items]);
 
 	useEffect(() => {
-			let total = 0;
-			for (let item of items) {
-				let cost = item.product.object.itemData.variations[0].itemVariationData.priceMoney.amount;
-				let decimalString = Number.parseFloat(
-					cost
-						.split("")
-						.toSpliced(cost.split("").length - 2, 0, ".")
-						.join(""),
-				).toFixed(2);
-				total += Number(decimalString);
-			}
-			setCartTotal(total);
-		}, [items]);
+		let total = 0;
+		for (let item of items) {
+			const itemVariation = item.product.itemData.variations?.[0];
+			if (!itemVariation) continue;
+			let costNum = itemVariation.item_variation_data?.price_money.amount
+			let costString = costNum !== undefined ? costNum.toString() : '';
+			let decimalString = Number.parseFloat(
+				costString
+					.split("")
+					.toSpliced(costString.split("").length - 2, 0, ".")
+					.join(""),
+			).toFixed(2);
+			total += Number(decimalString);
+		}
+		setCartTotal(total);
+	}, [items]);
 
 	return (
 		<CartContext.Provider
