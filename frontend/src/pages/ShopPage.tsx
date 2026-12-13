@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import SquareApi from "../api/SquareApi";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import converToCurrency from "../helpers/convertStringToCurrency";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -13,6 +14,8 @@ interface ProductData {
 	id: number;
 	itemData: {
 		imageIds: number[];
+		name: string;
+		variations: [{ itemVariationData: { priceMoney: { amount: string } } }];
 	};
 	mainImage: ProductImage;
 }
@@ -68,12 +71,15 @@ const ShopPage = (): React.JSX.Element => {
 	}, []);
 
 	const productImageComponents = productData.map((product: ProductData, idx: number) => (
-		<div key={idx} className="flex flex-col">
+		<div key={idx} className='flex flex-col justify-between h-80'>
 			<a onClick={(e) => handleReroute(e, product.mainImage)} target='#'>
 				<img src={product.mainImage.imageData.url} alt='' />
 			</a>
-			<div className="relative ">
-				<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-full scale-50' />
+			<p className="text-center">{product.itemData.name}
+				<br />
+			${converToCurrency(product.itemData.variations[0].itemVariationData.priceMoney.amount)}</p>
+			<div className='relative '>
+				<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-auto ' />
 				<button
 					type='button'
 					className='absolute w-full h-full text-lg text-nowrap left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-brown '
@@ -86,7 +92,7 @@ const ShopPage = (): React.JSX.Element => {
 	));
 
 	return (
-		<div className='h-fit flex flex-col gap-y-8 mx-2 mb-12 xl:grid xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
+		<div className='grid grid-cols-2 h-fit gap-x-8 gap-y-8 mx-8 mb-12 xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
 			{errors !== null && errors.message !== "" ? (
 				<p>{errors?.message}</p>
 			) : !isDropAvailable ? (

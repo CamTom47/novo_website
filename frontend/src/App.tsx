@@ -17,6 +17,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import CartPage from "./pages/CartPage";
 import PaymentPage from "./pages/PaymentPage";
 import AdminLogin from "./pages/AdminLogin";
+import ShippingAndReturnsPage from "./pages/ShippingAndReturns";
 
 import { AdminProvider } from "./context/AdminContext";
 
@@ -48,6 +49,7 @@ const App = (): React.JSX.Element => {
 						<Route path='/checkout' element={<CheckoutPage />} />
 						<Route path='/checkout/payment' element={<PaymentPage />} />
 						<Route path='/contact' element={<ContactPage />} />
+						<Route path='/shipping-returns' element={<ShippingAndReturnsPage />} />
 						{/* TODO update admin path */}
 						<Route path='/login' element={<AdminLogin />} />
 						<Route path='/*' element={<NotFoundPage />} />

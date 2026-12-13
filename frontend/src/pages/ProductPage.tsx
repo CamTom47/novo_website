@@ -4,7 +4,8 @@ import { useParams } from "react-router-dom";
 import SquareApi from "../api/SquareApi";
 import ImageToggler from "../components/ImageToggler";
 import { useCart } from "../context/CartContext";
-import {Link} from 'react-router-dom'
+import { Link } from "react-router-dom";
+import converToCurrency from "../helpers/convertStringToCurrency";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -112,15 +113,7 @@ const ProductPage = (): React.JSX.Element => {
 				<div className='flex flex-col gap-y-4'>
 					<h1 className='text-3xl font-semibold text-brown'>{product.object.itemData.name}</h1>
 					<p className='text-xl font-light'>
-						$
-						{product.object.itemData.variations[0].itemVariationData.priceMoney.amount
-							.split("")
-							.toSpliced(
-								product.object.itemData.variations[0].itemVariationData.priceMoney.amount.split("").length - 2,
-								0,
-								".",
-							)
-							.join("")}
+						${converToCurrency(product.object.itemData.variations[0].itemVariationData.priceMoney.amount)}
 					</p>
 					<p className='whitespace-pre-wrap'>{product.object.itemData.description}</p>
 				</div>

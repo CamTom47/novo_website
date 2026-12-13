@@ -1,6 +1,9 @@
 /** -------------------------MODULES------------------------- **/
-import { createContext, useCallback, useEffect, useState, useContext } from "react";
+import { createContext, useCallback, useEffect, useState, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
+import { v4 as uuid } from "uuid";
+
+import NotificationToast from "../components/NotificationToast";
 
 declare global {
 	interface ProductData {
@@ -73,77 +76,80 @@ declare global {
 		product: ProductData;
 		qnty: number;
 	}
+
+	interface Alert {
+		uuid: string;
+		message: string;
+	}
 }
 
 export const CartContext = createContext<CartContext | null>(null);
 
 export function CartProvider({ children }: CartProviderProps) {
-	const [items, setItems] = useState<CartItem[]>([]);
-	const [totalQnty, setTotalQnty] = useState<number>(0);
-	const [cartTotal, setCartTotal] = useState<number>(0);
+	//STATE
+	const [items, setItems] = useState<CartItem[]>(() => {
+		try {
+			const saved = localStorage.getItem("cart");
+			return saved ? JSON.parse(saved) : [];
+		} catch {
+			return [];
+		}
+	});
+	const [alerts, setAlerts] = useState<Alert[]>([]); //array of alerts that trigger toast notifications
+	
+	const totalQnty = useMemo(() => items.reduce((sum, i) => sum + i.qnty, 0), [items]);
+	const cartTotal = useMemo(() => {
+		const cents = items.reduce((sum, i) => {
+			const amount = i.product.itemData.variations?.[0]?.item_variation_data?.price_money.amount ?? 0;
+			return sum + amount * i.qnty;
+		}, 0);
+		return cents / 100;
+	}, [items]);
 
-	//TODO instantiate cart from local host if avaiable
-
-	const addItem = useCallback(
-		(product: ProductData) => {
-			setItems((currentItems) => {
-				//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
-				// const existing = currentItems.find( i => i.id === product.id)
-				const updated = [...currentItems, { product, qnty: 1 }];
-				localStorage.setItem("cart", JSON.stringify(updated));
-				return updated;
-			});
-		},
-		[items],
-	);
+	//FUNCTIONS
 
 	const removeItem = useCallback(
 		(id: number) => {
-			const cartData = items.filter((item) => item.product.id !== id);
-			setItems(cartData);
-			if (items.length === 0) localStorage.clear();
-			else localStorage.setItem("cart", JSON.stringify(cartData));
+			setItems((current) => current.filter((item) => item.product.id !== id));
 		},
-		[items],
+		[],
 	);
 
-	useEffect(() => {
-		if (items.length === 0) {
-			const cartData = localStorage.getItem("cart");
-			if (cartData && JSON.parse(cartData).length > 0) {
-				const parsedData = JSON.parse(cartData);
-				setItems((oldState) => [...parsedData]);
-			}
-		}
+	//#region - Alerts
+
+	const clearAlert = useCallback((alertId: string) => {
+		setAlerts((current) => current.filter((alert) => alert.uuid !== alertId));
 	}, []);
 
-	useEffect(() => {
-		setTotalQnty(() => {
-			let count = 0;
-			items.map((i: any) => {
-				count += i.qnty;
-			});
+	const addAlert = useCallback(
+		(message: string) => {
+			const newUUID = uuid();
+			setAlerts((current) => [...current, { uuid: newUUID, message }]);
+			setTimeout(() => {
+				clearAlert(newUUID);
+			}, 5000);
+			return;
+		},
+		[clearAlert],
+	);
 
-			return count;
-		});
-	}, [items]);
+	//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
+	// const existing = currentItems.find( i => i.id === product.id)
+	const addItem = useCallback(
+		(product: ProductData) => {
+			setItems((currentItems) => [...currentItems, { product, qnty: 1 }]);
+			addAlert(`${product.itemData.name} was added to your cart.`);
+		},
+		[addAlert],
+	);
 
+	//#endregion
+
+	// USE EFFECT
+	//Updates local storage whenever the items state updates.
 	useEffect(() => {
-		let total = 0;
-		for (let item of items) {
-			const itemVariation = item.product.itemData.variations?.[0];
-			if (!itemVariation) continue;
-			let costNum = itemVariation.item_variation_data?.price_money.amount
-			let costString = costNum !== undefined ? costNum.toString() : '';
-			let decimalString = Number.parseFloat(
-				costString
-					.split("")
-					.toSpliced(costString.split("").length - 2, 0, ".")
-					.join(""),
-			).toFixed(2);
-			total += Number(decimalString);
-		}
-		setCartTotal(total);
+		if (items.length === 0) localStorage.removeItem("cart");
+		else localStorage.setItem("cart", JSON.stringify(items));
 	}, [items]);
 
 	return (
@@ -155,6 +161,15 @@ export function CartProvider({ children }: CartProviderProps) {
 				totalQnty,
 				cartTotal,
 			}}>
+			<div className='fixed top-8 -translate-x-1/2 left-1/2 flex flex-col gap-y-4 h-fit z-9999'>
+				{alerts.map((alert) => (
+					<NotificationToast
+						key={alert.uuid}
+						uuid={alert.uuid}
+						message={alert.message}
+						clearAlert={clearAlert}></NotificationToast>
+				))}
+			</div>
 			{children}
 		</CartContext.Provider>
 	);
