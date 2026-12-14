@@ -1,8 +1,18 @@
 import { PORT } from "./config.js";
 import app from "./app.js";
-import db from './db.js';
+import { getCatalog } from "./helpers/catalogCache.js";
 
-app.listen(PORT, async () => {
-	console.log('db', db);
-	console.log(`App started listening on http://localhost:${PORT}`);
-});
+const start = async () => {
+	try {
+		await pool.query("SELECT 1"); //fail early if DB not available
+		await getCatalog();
+	} catch (err) {
+		console.error("Startup failed", err.message);
+		process.exit(1);
+	}
+	app.listen(PORT, async () => {
+		console.log(`App started listening on http://localhost:${PORT}`);
+	});
+};
+
+start();
