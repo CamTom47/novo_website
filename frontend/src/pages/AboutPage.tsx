@@ -1,6 +1,6 @@
 /** -------------------------MODULES------------------------- **/
 import React from "react";
-import SquareApi from '../api/SquareApi'
+import SquareApi from "../api/endpoints/square";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -12,7 +12,6 @@ const AboutPage = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 
 	/** -------------------------FUNCTIONS------------------------- **/
-
 
 	/** -------------------------EFFECTS------------------------- **/
 

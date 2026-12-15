@@ -1,19 +1,7 @@
 import axios from "axios";
 const BASE_URL = "http://localhost:3001";
 
-declare global {
-	interface Email {
-		firstName: string;
-		lastName: string;
-		email: string;
-		subject: string;
-		body: string;
-		turnstileToken?: string;
-		website?: string;
-	}
-}
-
-class EmailApi {
+class BaseAPI {
 	static request = async (endpoint: string, data: object = {}, method: string = "get") => {
 		console.debug("API Call:", endpoint, data, method);
 		console.log("endpoint", endpoint);
@@ -27,12 +15,6 @@ class EmailApi {
 			return err;
 		}
 	};
-
-	static async sendEmail(emailData: Email) {
-		const email = await this.request("emails", emailData, "post");
-		console.log("email", email);
-		return;
-	}
 }
 
-export default EmailApi;
+export default BaseAPI

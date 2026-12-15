@@ -2,7 +2,7 @@
 import React, { useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
-import EmailApi from "../api/EmailApi";
+import NovoAPI from "../api/NovoAPI";
 import { useNavigate } from "react-router";
 import { Turnstile } from "@marsidev/react-turnstile";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
@@ -51,8 +51,7 @@ const ContactPage = (): React.JSX.Element => {
 		try {
 			e?.preventDefault();
 			const token = turnstileRef.current?.getResponse();
-			// console.log("turnsile token", token);
-			await EmailApi.sendEmail({ ...data });
+			await NovoAPI.Email.sendEmail({ ...data });
 		} catch (err) {
 			console.error(err);
 		} finally {
@@ -186,10 +185,11 @@ const ContactPage = (): React.JSX.Element => {
 					</a>{" "}
 				</form>
 			) : (
-				<div className="col-span-2 py-12">
+				<div className='col-span-2 py-12'>
 					<p>
 						I'll be in touch as soon as I can.
-						<br /><br />
+						<br />
+						<br />
 						Thank you for being here and for supporting my work.
 					</p>
 				</div>

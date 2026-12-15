@@ -1,7 +1,7 @@
 /** -------------------------MODULES------------------------- **/
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import SquareApi from "../api/SquareApi";
+import SquareApi from "../api/endpoints/square";
 import ImageToggler from "../components/ImageToggler";
 import { useCart } from "../context/CartContext";
 import { Link } from "react-router-dom";

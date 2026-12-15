@@ -1,6 +1,6 @@
 /** -------------------------MODULES------------------------- **/
 import React, { useEffect, useState } from "react";
-import SquareApi from "../api/SquareApi";
+import NovoAPI from "../api/NovoAPI";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import converToCurrency from "../helpers/convertStringToCurrency";
@@ -41,7 +41,7 @@ const ShopPage = (): React.JSX.Element => {
 
 	const getAllProducts = async () => {
 		try {
-			const response: any = await SquareApi.findAllProducts();
+			const response: any = await NovoAPI.Square.findAllProducts();
 			const products = response.data.objects;
 
 			//Map through the products and add the main image from the relatedObjects object as a key/value pair. This helps return consistent image ordering on the shop page
@@ -75,9 +75,10 @@ const ShopPage = (): React.JSX.Element => {
 			<a onClick={(e) => handleReroute(e, product.mainImage)} target='#'>
 				<img src={product.mainImage.imageData.url} alt='' />
 			</a>
-			<p className="text-center">{product.itemData.name}
-				<br />
-			${converToCurrency(product.itemData.variations[0].itemVariationData.priceMoney.amount)}</p>
+			<p className='text-center'>
+				{product.itemData.name}
+				<br />${converToCurrency(product.itemData.variations[0].itemVariationData.priceMoney.amount)}
+			</p>
 			<div className='relative '>
 				<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-auto ' />
 				<button
