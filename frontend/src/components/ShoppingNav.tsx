@@ -3,7 +3,6 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
-
 /** -------------------------COMPONENTS------------------------- **/
 
 /** -------------------------STYLES------------------------- **/

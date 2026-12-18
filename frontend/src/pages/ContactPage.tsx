@@ -50,7 +50,7 @@ const ContactPage = (): React.JSX.Element => {
 	const onSubmit: SubmitHandler<Email> = async (data, e) => {
 		try {
 			e?.preventDefault();
-			const token = turnstileRef.current?.getResponse();
+			// const token = turnstileRef.current?.getResponse();
 			await NovoAPI.Email.sendEmail({ ...data });
 		} catch (err) {
 			console.error(err);
@@ -141,7 +141,7 @@ const ContactPage = (): React.JSX.Element => {
 					<div className='absolute left-[-9999px] z-[-1]'>
 						<label htmlFor='website'>
 							Website
-							<input type='text' {...register("website", { required: false })} tabindex='-1' autocomplete='off' />
+							<input type='text' {...register("website", { required: false })} tabIndex={-1} autoComplete='off' />
 						</label>
 					</div>
 					<div className='flex flex-col w-full gap-y-2 text-xs font-light'>
