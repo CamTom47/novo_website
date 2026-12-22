@@ -27,7 +27,6 @@ export const DropProvider = ({ children }: DropContextProps) => {
 		try {
 			const response = await Drop.getDropStatus();
 			setDropSettings(response);
-            console.log('fhiod;saf')
 			setIsLoading(false);
 			return;
 		} catch (err) {
