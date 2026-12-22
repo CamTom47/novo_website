@@ -2,6 +2,8 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
+import { DropProvider } from "./context/DropContext";
+import { LoadingProvider } from "./context/LoadingContext";
 
 /** -------------------------COMPONENTS------------------------- **/
 import Navbar from "./components/Navbar";
@@ -40,36 +42,40 @@ const App = (): React.JSX.Element => {
 		<div className='h-dvh flex flex-col justify-start items-center overflow-x-clip'>
 			<AdminProvider>
 				<CartProvider>
-					<Navbar></Navbar>
-					<Routes>
-						<Route path='/' element={<HomePage />} />
-						<Route path='/shop' element={<ShopPage />} />
-						<Route path='/shop/:productId' element={<ProductPage />} />
-						<Route path='/cart' element={<CartPage />} />
-						<Route path='/about' element={<AboutPage />} />
-						<Route path='/gallery' element={<GalleryPage />} />
-						<Route path='/checkout' element={<CheckoutPage />} />
-						<Route path='/checkout/payment' element={<PaymentPage />} />
-						<Route path='/contact' element={<ContactPage />} />
-						<Route path='/shipping-returns' element={<ShippingAndReturnsPage />} />
-						{/* ADMIN ROUTES */}
-						<Route path='/admin/' element={<HomePage />} />
-						<Route path='/admin/shop' element={<ShopPage />} />
-						<Route path='/admin/shop/:productId' element={<ProductPage />} />
-						<Route path='/admin/cart' element={<CartPage />} />
-						<Route path='/admin/about' element={<AboutPage />} />
-						<Route path='/admin/gallery' element={<GalleryPage />} />
-						<Route path='/admin/checkout' element={<CheckoutPage />} />
-						<Route path='/admin/checkout/payment' element={<PaymentPage />} />
-						<Route path='/admin/contact' element={<ContactPage />} />
-						<Route path='/admin/shipping-returns' element={<ShippingAndReturnsPage />} />
-						{/* TODO update admin path */}
-						<Route path='/admin/sign-in' element={<AdminLogin />} />
-						<Route path='/admin/settings' element={<SettingsPage />} />
-						<Route path='/admin/drops' element={<DropsSettingsPage />} />
-						<Route path='/*' element={<NotFoundPage />} />
-					</Routes>
-					<Footer></Footer>
+					<LoadingProvider>
+						<DropProvider>
+							<Navbar></Navbar>
+							<Routes>
+								<Route path='/' element={<HomePage />} />
+								<Route path='/shop' element={<ShopPage />} />
+								<Route path='/shop/:productId' element={<ProductPage />} />
+								<Route path='/cart' element={<CartPage />} />
+								<Route path='/about' element={<AboutPage />} />
+								<Route path='/gallery' element={<GalleryPage />} />
+								<Route path='/checkout' element={<CheckoutPage />} />
+								<Route path='/checkout/payment' element={<PaymentPage />} />
+								<Route path='/contact' element={<ContactPage />} />
+								<Route path='/shipping-returns' element={<ShippingAndReturnsPage />} />
+								{/* ADMIN ROUTES */}
+								<Route path='/admin/' element={<HomePage />} />
+								<Route path='/admin/shop' element={<ShopPage />} />
+								<Route path='/admin/shop/:productId' element={<ProductPage />} />
+								<Route path='/admin/cart' element={<CartPage />} />
+								<Route path='/admin/about' element={<AboutPage />} />
+								<Route path='/admin/gallery' element={<GalleryPage />} />
+								<Route path='/admin/checkout' element={<CheckoutPage />} />
+								<Route path='/admin/checkout/payment' element={<PaymentPage />} />
+								<Route path='/admin/contact' element={<ContactPage />} />
+								<Route path='/admin/shipping-returns' element={<ShippingAndReturnsPage />} />
+								{/* TODO update admin path */}
+								<Route path='/admin/sign-in' element={<AdminLogin />} />
+								<Route path='/admin/settings' element={<SettingsPage />} />
+								<Route path='/admin/drops' element={<DropsSettingsPage />} />
+								<Route path='/*' element={<NotFoundPage />} />
+							</Routes>
+							<Footer></Footer>
+						</DropProvider>
+					</LoadingProvider>
 				</CartProvider>
 			</AdminProvider>
 		</div>
