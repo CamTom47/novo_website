@@ -1,8 +1,7 @@
 import { createContext, useState, useContext, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
 import type { ReactNode } from "react";
-import { useAuth, useUser } from "@clerk/react";
-import AdminPanel from "../components/AdminPanel";
+import { useAuth } from "@clerk/react";
 
 interface AdminProviderProps {
 	children: ReactNode;
@@ -16,17 +15,14 @@ interface AdminContext {
 export const AdminContext = createContext<AdminContext | null>(null);
 
 export function AdminProvider({ children }: AdminProviderProps) {
-	const hostname = window.location.hostname;
-	const [isAdminSubdomain, setIsAdminSubdomain] = useState<boolean>(window.location.pathname.includes("admin") || false);
+	const { pathname } = useLocation();
+	const isAdminSubdomain = pathname === "/admin" || pathname.startsWith("/admin/");
 	const [isAdminPanelOpen, setIsAdminPanelOpen] = useState<boolean>(false);
 	const PRODUCT_ENV = import.meta.env.VITE_ENVIRONMENT === "PROD";
-	const domain = PRODUCT_ENV ? "novo" : "localhost:5173";
-
+	const domain = PRODUCT_ENV ? "https://www.madebynovo.com" : "http://localhost:5173";
 	const { isSignedIn, isLoaded } = useAuth();
 
 	const navigate = useNavigate();
-	const { pathname } = useLocation();
-
 	const toggleIsAdminPanelOpen = () => {
 		setIsAdminPanelOpen((current) => !current);
 	};
@@ -34,13 +30,12 @@ export function AdminProvider({ children }: AdminProviderProps) {
 	useEffect(() => {
 		if (!isAdminSubdomain) return;
 		if (!isLoaded) return;
-
 		if (!isSignedIn && pathname !== "/admin/login") {
-			navigate("/admin/login", { replace: true });
+			navigate(`/admin/sign-in`, { replace: true });
 		}
-	}, [pathname, isLoaded, isSignedIn, navigate]);
+	}, [pathname, isLoaded, isSignedIn, navigate, isAdminSubdomain]);
 
-	const value = useMemo(() => ({ isAdminSubdomain, toggleIsAdminPanelOpen }), [isSignedIn]);
+	const value = useMemo(() => ({ isAdminSubdomain, toggleIsAdminPanelOpen }), [isSignedIn, isAdminSubdomain]);
 
 	return (
 		<AdminContext.Provider value={value}>

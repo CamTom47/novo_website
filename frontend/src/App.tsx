@@ -51,8 +51,18 @@ const App = (): React.JSX.Element => {
 						<Route path='/checkout/payment' element={<PaymentPage />} />
 						<Route path='/contact' element={<ContactPage />} />
 						<Route path='/shipping-returns' element={<ShippingAndReturnsPage />} />
+						<Route path='/admin/' element={<HomePage />} />
+						<Route path='/admin/shop' element={<ShopPage />} />
+						<Route path='/admin/shop/:productId' element={<ProductPage />} />
+						<Route path='/admin/cart' element={<CartPage />} />
+						<Route path='/admin/about' element={<AboutPage />} />
+						<Route path='/admin/gallery' element={<GalleryPage />} />
+						<Route path='/admin/checkout' element={<CheckoutPage />} />
+						<Route path='/admin/checkout/payment' element={<PaymentPage />} />
+						<Route path='/admin/contact' element={<ContactPage />} />
+						<Route path='/admin/shipping-returns' element={<ShippingAndReturnsPage />} />
 						{/* TODO update admin path */}
-						<Route path='/admin/login' element={<AdminLogin />} />
+						<Route path='/admin/sign-in' element={<AdminLogin />} />
 						<Route path='/admin/settings' element={<SettingsPage />} />
 						<Route path='/*' element={<NotFoundPage />} />
 					</Routes>

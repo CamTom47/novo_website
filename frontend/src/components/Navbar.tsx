@@ -4,7 +4,6 @@ import { NavLink, useLocation } from "react-router-dom";
 import ShoppingNav from "./ShoppingNav";
 import { useAuth } from "@clerk/react";
 import { useAdmin } from "../context/AdminContext";
-import { Divider } from "react-square-web-payments-sdk";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -18,7 +17,7 @@ const Navbar = (): React.JSX.Element => {
 
 	const location = useLocation();
 
-	const { isAdminSubdomain, toggleIsAdminPanelOpen } = useAdmin();
+	const { isAdminSubdomain } = useAdmin();
 	const { isSignedIn } = useAuth();
 	/** -------------------------FUNCTIONS------------------------- **/
 	const toggleIsNavOpen = () => {
@@ -42,9 +41,7 @@ const Navbar = (): React.JSX.Element => {
 						<span className={`${isNavOpen ? "ms-12" : "ms-0"} absolute bottom-0 duration-300`}></span>
 					</div>
 				</div>
-				<a
-					href='/
-			'>
+				<a href={isAdminSubdomain ? "/admin/" : "/"}>
 					<img
 						src='/assets/logo_header.png'
 						alt='Novo Header'
@@ -59,7 +56,7 @@ const Navbar = (): React.JSX.Element => {
 							{/* LINKS */}
 							<NavLink
 								onClick={toggleIsNavOpen}
-								to={"/shop"}
+								to={isAdminSubdomain ? "/admin/shop" : "shop"}
 								className={`font-light ${location.pathname === "/shop" ? "font-bold" : ""}`}>
 								Shop
 							</NavLink>
@@ -67,7 +64,7 @@ const Navbar = (): React.JSX.Element => {
 						<div className='flex justify-center text-center'>
 							<NavLink
 								onClick={toggleIsNavOpen}
-								to={"/about"}
+								to={isAdminSubdomain ? "/admin/about" : "about"}
 								className={`font-light ${location.pathname === "/about" ? "font-bold" : ""}`}>
 								About
 							</NavLink>
@@ -76,7 +73,7 @@ const Navbar = (): React.JSX.Element => {
 						<div className='flex justify-center text-center'>
 							<NavLink
 								onClick={toggleIsNavOpen}
-								to={"/gallery"}
+								to={isAdminSubdomain ? "/admin/gallery" : "gallery"}
 								className={`font-light ${location.pathname === "/gallery" ? "font-bold" : ""}`}>
 								Gallery
 							</NavLink>
@@ -85,7 +82,7 @@ const Navbar = (): React.JSX.Element => {
 						<div className='flex justify-center text-center'>
 							<NavLink
 								onClick={toggleIsNavOpen}
-								to={"/contact"}
+								to={isAdminSubdomain ? "/admin/contact" : "contact"}
 								className={`font-light ${location.pathname === "/contact" ? "font-bold" : ""}`}>
 								Contact
 							</NavLink>
@@ -95,7 +92,7 @@ const Navbar = (): React.JSX.Element => {
 						{isAdminSubdomain && isSignedIn && isNavOpen && (
 							<NavLink
 								onClick={toggleIsNavOpen}
-								to={"/settings"}
+								to={"/admin/settings"}
 								className={`font-light ${location.pathname === "/settings" ? "font-bold" : ""}`}>
 								Settings
 							</NavLink>

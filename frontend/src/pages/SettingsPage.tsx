@@ -4,7 +4,6 @@ import React from 'react'
 /** -------------------------COMPONENTS------------------------- **/
 
 import AdminPanel from "../components/AdminPanel"
-import { useAuth } from "@clerk/react"
 import { useAdmin } from "../context/AdminContext";
 
 /** -------------------------STYLES------------------------- **/
