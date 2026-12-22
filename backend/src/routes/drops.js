@@ -14,16 +14,22 @@ const router = express.Router();
  */
 
 router.get("/", async (req, res, next) => {
-	const isAvailable = await Drop.getDropAvailability();
-	res.status(200).json({ isAvailable });
+	try {
+		const isAvailable = await Drop.getDropAvailability();
+		return res.status(200).json({ isAvailable });
+	} catch (err) {
+		console.error(err);
+		return err;
+	}
 });
 
 //De/Activate drop
 router.post("/", async (req, res, next) => {
 	try {
-		const { setDropTo } = req.body;
-		const updatedDropStatus = await Drop.setDropStatus(setDropTo);
-		res.status(200).json({ message: `Drop status set to ${updatedDropStatus}` });
+		const { isAvailable } = req.body;
+		const updatedDropStatus = await Drop.setDropStatus(isAvailable);
+		const updatedDropMessage = updatedDropStatus ? "Drop is live." : "Drop is no longer live.";
+		res.status(200).json({ message: updatedDropMessage, isAvailable: updatedDropStatus });
 	} catch (err) {
 		console.error(err);
 		return err;

@@ -3,25 +3,27 @@ import db from "../db.js";
 class Drop {
 	static getDropAvailability = async () => {
 		try {
-			const drop = await db.query(`SELECT id, is_available AS "isAvailable" FROM DROPS`);
-
-			const { isAvailable } = drop;
+			const response = await db.query(`SELECT id, is_available AS "isAvailable" FROM drops`);
+			console.log("response", response.rows[0]);
+			const { isAvailable } = response.rows[0];
 			return isAvailable;
 		} catch (err) {
+			console.error(err);
 			return err;
 		}
 	};
 
-	static setDropStatus = async (setDropTo) => {
+	static setDropStatus = async (dropStatus) => {
 		try {
-			const updatedResponse = await db.query(
+			const response = await db.query(
 				`UPDATE drops
                 SET is_available = $1
                 WHERE id = 1
                 RETURNING is_available AS "isAvailable"`,
-				[setDropTo],
+				[dropStatus],
 			);
-			return updatedResponse;
+			console.log("response", response);
+			return response.rows[0];
 		} catch (err) {
 			return err;
 		}

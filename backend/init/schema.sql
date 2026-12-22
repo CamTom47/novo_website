@@ -21,6 +21,8 @@ CREATE INDEX items_drop_status_idx ON items (drop_id, status);
 CREATE INDEX items_held_by_idx ON items (held_by) WHERE held_by IS NOT NULL;
 
 CREATE TABLE drops (
-  id  PRIMARY KEY,
+  id BIGSERIAL PRIMARY KEY,
   is_available BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+INSERT INTO drops (id, is_available) VALUES (1, false);

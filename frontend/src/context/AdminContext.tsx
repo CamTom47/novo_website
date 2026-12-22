@@ -2,6 +2,7 @@ import { createContext, useState, useContext, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { useAuth } from "@clerk/react";
+import NovoLoader from "../components/NovoLoader";
 
 interface AdminProviderProps {
 	children: ReactNode;
@@ -39,7 +40,7 @@ export function AdminProvider({ children }: AdminProviderProps) {
 
 	return (
 		<AdminContext.Provider value={value}>
-			{!isLoaded && isAdminSubdomain ? <div>Loading</div> : children}
+			{!isLoaded && isAdminSubdomain ? <NovoLoader/>: children}
 		</AdminContext.Provider>
 	);
 }
