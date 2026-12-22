@@ -11,14 +11,19 @@ import { useAdmin } from "../context/AdminContext";
 
 /** -------------------------INTERFACES------------------------- **/
 
+/** -------------------------META------------------------- **/
+
+
+/** -------------------------COMPONENT------------------------- **/
 const Navbar = (): React.JSX.Element => {
+	/** -------------------------VARIABLES------------------------- **/
+
 	/** -------------------------STATE------------------------- **/
 	const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
-
 	const location = useLocation();
-
 	const { isAdminSubdomain } = useAdmin();
 	const { isSignedIn } = useAuth();
+
 	/** -------------------------FUNCTIONS------------------------- **/
 	const toggleIsNavOpen = () => {
 		setIsNavOpen(!isNavOpen);
