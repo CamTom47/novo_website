@@ -25,6 +25,7 @@ export const DropProvider = ({ children }: DropContextProps) => {
 
 	const getDropSettings = useCallback(async () => {
 		try {
+			setIsLoading(true);
 			const response = await Drop.getDropStatus();
 			setDropSettings(response);
 			setIsLoading(false);

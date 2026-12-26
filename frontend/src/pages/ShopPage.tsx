@@ -35,9 +35,8 @@ const ShopPage = (): React.JSX.Element => {
 	const [errors, setErrors] = useState<{ message: string } | null>(null);
 
 	const { setIsLoading } = useLoading();
-
 	const { addItem } = useCart();
-	const { dropSettings } = useDrop();
+	const { dropSettings, getDropSettings } = useDrop();
 
 	const navigate = useNavigate();
 
@@ -73,6 +72,7 @@ const ShopPage = (): React.JSX.Element => {
 
 	/** -------------------------EFFECTS------------------------- **/
 	useEffect(() => {
+		getDropSettings();
 		getAllProducts();
 	}, []);
 
@@ -103,8 +103,8 @@ const ShopPage = (): React.JSX.Element => {
 			{errors !== null && errors.message !== "" ? (
 				<p>{errors?.message}</p>
 			) : !dropSettings.isAvailable ? (
-				<div className="flex h-full w-full items-center justify-center  col-span-2">
-					<h1 className="w-full ">Drop Incoming</h1>
+				<div className='flex h-full w-full items-center justify-center  col-span-2'>
+					<h1 className='w-full '>Drop Incoming</h1>
 				</div>
 			) : (
 				productImageComponents
