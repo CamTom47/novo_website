@@ -1,9 +1,9 @@
 /** -------------------------MODULES------------------------- **/
 import { createContext, useCallback, useEffect, useState, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
+import { useNotification } from "./NotificationContext";
+import type { UUIDTypes } from "uuid";
 import { v4 as uuid } from "uuid";
-
-import NotificationToast from "../components/NotificationToast";
 
 declare global {
 	interface ProductData {
@@ -66,6 +66,7 @@ declare global {
 	}
 
 	interface CartContext {
+		cartId: UUIDTypes;
 		items: CartItem[];
 		addItem: (product: ProductData) => void;
 		removeItem: (id: number) => void;
@@ -76,17 +77,13 @@ declare global {
 		product: ProductData;
 		qnty: number;
 	}
-
-	interface Alert {
-		uuid: string;
-		message: string;
-	}
 }
 
 export const CartContext = createContext<CartContext | null>(null);
 
 export function CartProvider({ children }: CartProviderProps) {
 	//STATE
+	const [cartId, setCartId] = useState<string>(uuid());
 	const [items, setItems] = useState<CartItem[]>(() => {
 		try {
 			const saved = localStorage.getItem("cart");
@@ -95,8 +92,9 @@ export function CartProvider({ children }: CartProviderProps) {
 			return [];
 		}
 	});
-	const [alerts, setAlerts] = useState<Alert[]>([]); //array of alerts that trigger toast notifications
-	
+
+	const { alerts, addAlert, clearAlert } = useNotification();
+
 	const totalQnty = useMemo(() => items.reduce((sum, i) => sum + i.qnty, 0), [items]);
 	const cartTotal = useMemo(() => {
 		const cents = items.reduce((sum, i) => {
@@ -108,37 +106,16 @@ export function CartProvider({ children }: CartProviderProps) {
 
 	//FUNCTIONS
 
-	const removeItem = useCallback(
-		(id: number) => {
-			setItems((current) => current.filter((item) => item.product.id !== id));
-		},
-		[],
-	);
-
-	//#region - Alerts
-
-	const clearAlert = useCallback((alertId: string) => {
-		setAlerts((current) => current.filter((alert) => alert.uuid !== alertId));
+	const removeItem = useCallback((id: number) => {
+		setItems((current) => current.filter((item) => item.product.id !== id));
 	}, []);
-
-	const addAlert = useCallback(
-		(message: string) => {
-			const newUUID = uuid();
-			setAlerts((current) => [...current, { uuid: newUUID, message }]);
-			setTimeout(() => {
-				clearAlert(newUUID);
-			}, 5000);
-			return;
-		},
-		[clearAlert],
-	);
 
 	//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
 	// const existing = currentItems.find( i => i.id === product.id)
 	const addItem = useCallback(
 		(product: ProductData) => {
 			setItems((currentItems) => [...currentItems, { product, qnty: 1 }]);
-			addAlert(`${product.itemData.name} was added to your cart.`);
+			addAlert(`${product.itemData.name} was added to your cart.`, "cart");
 		},
 		[addAlert],
 	);
@@ -160,16 +137,8 @@ export function CartProvider({ children }: CartProviderProps) {
 				removeItem,
 				totalQnty,
 				cartTotal,
+				cartId,
 			}}>
-			<div className='fixed top-8 -translate-x-1/2 left-1/2 flex flex-col gap-y-4 h-fit z-9999'>
-				{alerts.map((alert) => (
-					<NotificationToast
-						key={alert.uuid}
-						uuid={alert.uuid}
-						message={alert.message}
-						clearAlert={clearAlert}></NotificationToast>
-				))}
-			</div>
 			{children}
 		</CartContext.Provider>
 	);

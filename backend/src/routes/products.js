@@ -1,22 +1,15 @@
 import express from "express";
 import { squareClient } from "../config.js";
+import Square from "../models/Square.js";
 const router = express.Router();
 
 //get all items
 router.get("/", async (req, res, next) => {
 	try {
-		const products = await squareClient.catalog.search({
-			includeRelatedObjects: true,
-			includeCategoryPathToRoot: true,
-			query: {
-				sortedAttributeQuery: {
-					attributeName: "name",
-					sortOrder: "ASC",
-				},
-			},
-		});
-		console.log('products', products)
-		return res.send(products);
+		//get products from items table
+		const inventory = await Square.getSquareInventory();
+		console.log(inventory);
+		return res.send(inventory);
 	} catch (err) {
 		console.error(err);
 		return err;

@@ -14,7 +14,7 @@ interface LoadingContext {
 const LoadingContext = createContext<LoadingContext | null>(null);
 
 export const LoadingProvider = ({ children }: LoadingProviderProps) => {
-	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [isLoading, setIsLoading] = useState<boolean>(false);
 	return (
 		<LoadingContext.Provider value={{ isLoading, setIsLoading }}>
 			{isLoading && <NovoLoader />}

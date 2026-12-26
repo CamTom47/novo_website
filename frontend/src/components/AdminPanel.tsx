@@ -29,14 +29,22 @@ const AdminPanel = ({ isAdminSubdomain }: AdminPanelProps): React.JSX.Element =>
 
 	if (isAdminSubdomain && isSignedIn) {
 		return (
-			<div className='h-full'>
-				<div className='flex flex-col justify-between py-12 text-black w-screen h-full'>
-					<div className='flex flex-col items-center'>
-						<div>
-							<NavLink to={"/admin/drops"}>Drops</NavLink>
+			<div className='flex flex-col justify-between h-full w-full box-content"'>
+				<div className='flex flex-col h-full px-8 '>
+					<div className=''>
+						<h3 className='text-lg font'>Settings</h3>
+						<hr />
+					</div>
+					<div className='flex flex-col justify-between items-center pb-12 py-4 text-black h-full'>
+						<div className='flex flex-col items-start w-full'>
+							<NavLink to={"/admin/drops"} className='text-lg'>
+								Drops
+							</NavLink>
+						</div>
+						<div className='border border-light-gray min-w-60 w-fit py-2 px-12 text-center rounded-md'>
+							<SignOutButton redirectUrl={signOutRedirecet} />
 						</div>
 					</div>
-					<SignOutButton redirectUrl={signOutRedirecet} />
 				</div>
 			</div>
 		);

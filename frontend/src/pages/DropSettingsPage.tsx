@@ -1,7 +1,8 @@
 /** -------------------------MODULES------------------------- **/
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Drop from "../api/endpoints/drop";
+import { useNotification } from "../context/NotificationContext";
 
 /** -------------------------COMPONENTS------------------------- **/
 import Toggle from "../components/Toggle";
@@ -21,6 +22,7 @@ const DropsSettingsPage = (): React.JSX.Element => {
 	/**-------------------------STATE------------------------- **/
 	const { dropSettings, setDropSettings, getDropSettings } = useDrop();
 	const navigate = useNavigate();
+	const { addAlert } = useNotification();
 
 	/**-------------------------INTERFACES------------------------- **/
 
@@ -37,7 +39,7 @@ const DropsSettingsPage = (): React.JSX.Element => {
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const { message } = await Drop.updateDropStatus({ isAvailable: dropSettings?.isAvailable });
-		console.log(message);
+		addAlert(message ?? "Drop settings updated", "settings");
 	};
 
 	/** -------------------------EFFECTS------------------------- **/
@@ -47,20 +49,22 @@ const DropsSettingsPage = (): React.JSX.Element => {
 	}, []);
 
 	return (
-		<div className='flex flex-col justify-between items-center h-full w-full py-12'>
+		<div className='flex flex-col justify-between items-center h-full w-full py-8 px-4'>
 			<form
 				onSubmit={(e: any) => handleSubmit(e)}
 				action='submit'
-				className='flex flex-col items-center justify-between py-12 w-full px-12 grow'>
-				<div className='flex w-full justify-between gap-x-12'>
-					<label htmlFor=''>Drop Is Live</label>
-					<Toggle
-						checked={dropSettings?.isAvailable || false}
-						onChange={() => console.log("testing")}
-						color={"#ab9b6a"}
-						size={24}
-						disabled={false}
-						onClick={handleIsAvailableToggle}></Toggle>
+				className='flex flex-col items-center justify-between py-12 w-full  grow bg-white border-light-gray rounded border'>
+				<div className='w-full border-b border-beige'>
+					<div className='flex w-full justify-between gap-x-12 pb-2 px-12'>
+						<label htmlFor=''>Drop Is Live</label>
+						<Toggle
+							checked={dropSettings?.isAvailable || false}
+							onChange={() => console.log("testing")}
+							color={"#ab9b6a"}
+							size={24}
+							disabled={false}
+							onClick={handleIsAvailableToggle}></Toggle>
+					</div>
 				</div>
 				<div className='flex flex-col gap-y-4 items-center'>
 					<button className='h-fit min-w-40 w-fit rounded-sm py-2 px-12 border border-light-gray'>Save</button>

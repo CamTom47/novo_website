@@ -4,7 +4,6 @@ class Drop {
 	static getDropAvailability = async () => {
 		try {
 			const response = await db.query(`SELECT id, is_available AS "isAvailable" FROM drops`);
-			console.log("response", response.rows[0]);
 			const { isAvailable } = response.rows[0];
 			return isAvailable;
 		} catch (err) {
@@ -22,7 +21,6 @@ class Drop {
                 RETURNING is_available AS "isAvailable"`,
 				[dropStatus],
 			);
-			console.log("response", response);
 			return response.rows[0];
 		} catch (err) {
 			return err;

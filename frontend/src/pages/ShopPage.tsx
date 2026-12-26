@@ -4,6 +4,8 @@ import NovoAPI from "../api/NovoAPI";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import converToCurrency from "../helpers/convertStringToCurrency";
+import { useDrop } from "../context/DropContext";
+import { useLoading } from "../context/LoadingContext";
 
 /** -------------------------COMPONENTS------------------------- **/
 
@@ -30,10 +32,12 @@ const ShopPage = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 	const [productData, setProductData] = useState<ProductData[]>([]);
 	const [productImages, setProductImages] = useState<ProductImage[]>([]);
-	const [isDropAvailable, setIsDropAvailable] = useState<Boolean>(true);
 	const [errors, setErrors] = useState<{ message: string } | null>(null);
 
+	const { setIsLoading } = useLoading();
+
 	const { addItem } = useCart();
+	const { dropSettings } = useDrop();
 
 	const navigate = useNavigate();
 
@@ -41,6 +45,7 @@ const ShopPage = (): React.JSX.Element => {
 
 	const getAllProducts = async () => {
 		try {
+			setIsLoading(true);
 			const response: any = await NovoAPI.Square.findAllProducts();
 			const products = response.data.objects;
 
@@ -53,6 +58,7 @@ const ShopPage = (): React.JSX.Element => {
 			}));
 
 			setProductData(newProducts as ProductData[]);
+			setIsLoading(false);
 		} catch (err) {
 			setErrors({ message: "An error occurred when loading this page. Please refresh." });
 			throw new Error("products not loading");
@@ -93,11 +99,13 @@ const ShopPage = (): React.JSX.Element => {
 	));
 
 	return (
-		<div className='grid grid-cols-2 h-fit gap-x-8 gap-y-8 mx-8 mb-12 xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
+		<div className='grid grid-cols-2 h-full  gap-x-8 gap-y-8 mx-8 mb-12 xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
 			{errors !== null && errors.message !== "" ? (
 				<p>{errors?.message}</p>
-			) : !isDropAvailable ? (
-				<h1>Drop Incoming</h1>
+			) : !dropSettings.isAvailable ? (
+				<div className="flex h-full w-full items-center justify-center  col-span-2">
+					<h1 className="w-full ">Drop Incoming</h1>
+				</div>
 			) : (
 				productImageComponents
 			)}

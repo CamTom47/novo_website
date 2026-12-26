@@ -27,8 +27,9 @@ router.get("/", async (req, res, next) => {
 router.post("/", async (req, res, next) => {
 	try {
 		const { isAvailable } = req.body;
+		//Seed items table
 		const updatedDropStatus = await Drop.setDropStatus(isAvailable);
-		const updatedDropMessage = updatedDropStatus ? "Drop is live." : "Drop is no longer live.";
+		const updatedDropMessage = updatedDropStatus.isAvailable ? "Drop is live." : "Drop is no longer live.";
 		res.status(200).json({ message: updatedDropMessage, isAvailable: updatedDropStatus });
 	} catch (err) {
 		console.error(err);
