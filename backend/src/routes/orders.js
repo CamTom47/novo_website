@@ -15,7 +15,7 @@ router.get("/", async (req, res, next) => {
 				},
 			},
 		});
-		console.log('products', products)
+		console.log("products", products);
 		return res.send(products);
 	} catch (err) {
 		console.error(err);

@@ -1,13 +1,12 @@
-import db from "../../db.js";
+import db from "../db.js";
 import Square from "./square.js";
 
 class Items {
 	static seedInventory = async () => {
-		const squareInventory = await Square.getInventory();
-		console.log(squareInventory);
-
-		const novoItems = squareInventory.forEach(async (novoItem) => {
-			const newTime = new Date.now();
+		const squareInventory = await Square.getSquareInventory();
+		// console.log("square inventory", squareInventory);
+		squareInventory.objects.forEach(async (squareItem) => {
+			const timestamp = new Date().toISOString();
 			await db.query(
 				`
                 INSERT INTO items (
@@ -19,11 +18,9 @@ class Items {
                                     sold_at,
                                     created_at
                                 ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-				[1, novoItem.id, "available", null, null, null, newTime],
+				[1, squareItem.id, "available", null, null, null, timestamp],
 			);
 		});
-
-		return squareInventory;
 	};
 
 	static clearInventory = async () => {
@@ -31,7 +28,8 @@ class Items {
 	};
 
 	static getInventory = async () => {
-		const response = await db.query(``);
+		const response = await db.query(`SELECT * FROM items`);
+		return response.rows;
 	};
 }
 

@@ -13,7 +13,15 @@ class Square {
 					},
 				},
 			});
-			return inventory;
+			// console.log("square inventory", inventory);
+			const squareInventory = inventory.map((squareItem) => {
+				console.log("square items", squareItem);
+				// ...squareItem,
+				// mainImage: inventory.relatedObjects.find(
+				// 	(relatedObjects) => relatedObjects.id === squareItem.itemData.imageIds[0]
+				// )
+			});
+			// return inventory;
 		} catch (err) {
 			console.error(err);
 			return err;

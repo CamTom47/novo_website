@@ -45,8 +45,8 @@ const ShopPage = (): React.JSX.Element => {
 	const getAllProducts = async () => {
 		try {
 			setIsLoading(true);
-			const response: any = await NovoAPI.Square.findAllProducts();
-			const products = response.data.objects;
+			const response: any = await NovoAPI.Item.getAllItems();
+			const products = response.data;
 
 			//Map through the products and add the main image from the relatedObjects object as a key/value pair. This helps return consistent image ordering on the shop page
 			const newProducts = products.map((product: ProductData) => ({

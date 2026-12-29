@@ -13,7 +13,7 @@ class Square extends BaseAPI {
 
 	static findAProduct = async (productId: string) => {
 		try {
-			const response = await this.request(`products/${productId}`, {}, "get");
+			const response = await this.request(`square/${productId}`, {}, "get");
 			return response;
 		} catch (err) {
 			console.error(err);
@@ -22,7 +22,7 @@ class Square extends BaseAPI {
 	};
 	static findProductImages = async () => {
 		try {
-			const response = await this.request("products/images", {}, "get");
+			const response = await this.request("square/images", {}, "get");
 			return response;
 		} catch (err) {
 			console.error(err);
