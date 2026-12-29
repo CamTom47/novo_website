@@ -21,34 +21,43 @@ const CartPage = (): React.JSX.Element => {
 	/** -------------------------EFFECTS------------------------- **/
 
 	return (
-		<div className='h-content-mobile xl:h-content-laptop'>
-			<div className='grid grid-cols-1 w-full h-full justify-between bg-beige overflow-y-scroll no-scrollbar xl:hidden'>
-				<div className=' w-full '>
-					<div className='w-full gap-y-2 flex py-4 flex-col'>
-						{items.map((item, idx) => (
-							<CartCard key={idx} item={item} idx={idx} />
-						))}
-					</div>
+		<div className='h-full w-full xl:h-content-laptop'>
+			<div className='flex flex-col justify-between w-full h-content-mobile overflow-y-scroll no-scrollbar xl:hidden'>
+				<div className='flex flex-col px-2 h-full'>
+					<h1 className='text-2xl font-semibold'>Shopping Cart</h1>
+					{items.length > 0 ? (
+						<div className=' w-full'>
+							<div className='w-full gap-y-2 flex py-4 flex-col'>
+								{items.map((item, idx) => (
+									<CartCard key={idx} item={item} idx={idx} />
+								))}
+							</div>
+						</div>
+					) : (
+						<div className='flex items-center justify-center h-full w-full'>
+							<p>Your cart is currently empty</p>
+						</div>
+					)}
 				</div>
 				{/* Checkout Summary */}
-				<div className='flex items-center justify-between bg-white py-4 px-4 gap-y-4 sticky w-full bottom-0 border-t border-clay'>
-					<div className='flex flex-col gap-x-4'>
-						<p className='text-lg font-bold text-clay'>Subtotal</p>
-						<p className='font-bold text-xl'>${cartTotal.toFixed(2)}</p>
+				{items.length > 0 && (
+					<div
+						className='grid grid-cols-4 h-20 py-8 box-content px-2'
+						style={{ boxShadow: "0 -5px 20px .01px lightgray" }}>
+						<p className='col-span-2 text-xl'>Subtotal</p>
+						<p className='col-span-2 justify-self-end text-lg'>${cartTotal.toFixed(2)}</p>
+						<div className='col-span-2'></div>
+						<div className='relative col-span-2 justify-self-end place-self-end w-28 h-fit'>
+							<img src='/assets/button_clay.svg' alt='Novo Shop Link' className='w-full h-full' />
+							<Link
+								to='/checkout'
+								className='absolute flex items-center justify-center w-full h-full text-lg top-0 left-0 text-nowrap text-clay '
+								style={{ fontFamily: "cheap-pine-sans, sans-serif", fontStyle: "normal", fontWeight: 400 }}>
+								CHECKOUT
+							</Link>
+						</div>
 					</div>
-				<OrderSummary cartTotal={cartTotal}></OrderSummary>
-				</div>
-			</div>
-			{/* Laptop breakpoint */}
-			<div className='bg-beige hidden w-full h-full justify-between xl:grid xl:grid-cols-2 gap-x-12 xl: px-60 2xl:px-100 xl:py-4'>
-				<div className='overflow-y-scroll w-full pb-14 px-4 no-scrollbar'>
-					<div className='w-full gap-y-4 flex flex-col'>
-						{items.map((item, idx) => (
-							<CartCard item={item} idx={idx} />
-						))}
-					</div>
-				</div>
-				<OrderSummary cartTotal={cartTotal}></OrderSummary>
+				)}
 			</div>
 		</div>
 	);

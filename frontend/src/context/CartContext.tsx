@@ -26,12 +26,12 @@ declare global {
 		"version": number;
 		"is_deleted": boolean;
 		"present_at_all_locations": boolean;
-		"item_variation_data": {
+		"itemVariationData": {
 			"item_id": string;
 			"name": string;
 			"ordinal": number;
 			"pricing_type": string;
-			"price_money": {
+			"priceMoney": {
 				"amount": number;
 				"currency": string;
 			};
@@ -98,7 +98,7 @@ export function CartProvider({ children }: CartProviderProps) {
 	const totalQnty = useMemo(() => items.reduce((sum, i) => sum + i.qnty, 0), [items]);
 	const cartTotal = useMemo(() => {
 		const cents = items.reduce((sum, i) => {
-			const amount = i.product.itemData.variations?.[0]?.item_variation_data?.price_money.amount ?? 0;
+			const amount = i.product.itemData.variations?.[0]?.itemVariationData?.priceMoney.amount ?? 0;
 			return sum + amount * i.qnty;
 		}, 0);
 		return cents / 100;
@@ -107,8 +107,10 @@ export function CartProvider({ children }: CartProviderProps) {
 	//FUNCTIONS
 
 	const removeItem = useCallback((id: number) => {
+		const itemToBeRemoved = items.filter((item) => item.product.id === id)[0];
 		setItems((current) => current.filter((item) => item.product.id !== id));
-	}, []);
+		addAlert(`${itemToBeRemoved.product.itemData.name} was removed from your cart.`, "cart");
+	}, [addAlert, alerts, clearAlert]);
 
 	//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
 	// const existing = currentItems.find( i => i.id === product.id)

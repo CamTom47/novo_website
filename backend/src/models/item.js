@@ -4,7 +4,6 @@ import Square from "./square.js";
 class Items {
 	static seedInventory = async () => {
 		const squareInventory = await Square.getSquareInventory();
-		// console.log("square inventory", squareInventory);
 		squareInventory.objects.forEach(async (squareItem) => {
 			const timestamp = new Date().toISOString();
 			await db.query(
@@ -28,8 +27,16 @@ class Items {
 	};
 
 	static getInventory = async () => {
-		const response = await db.query(`SELECT * FROM items`);
-		return response.rows;
+		const squareInventory = await Square.getSquareInventory();
+		const novoInventory = await db.query(`SELECT * FROM items`);
+		const combinedInventory = squareInventory.map((squareItem) => {
+			return {
+				...squareItem,
+				novoInventory: novoInventory.rows.find((novoItem) => novoItem.square_variation_id === squareItem.id),
+			};
+		});
+		console.log(combinedInventory);
+		return combinedInventory;
 	};
 }
 

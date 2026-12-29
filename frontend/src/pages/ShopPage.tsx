@@ -20,6 +20,16 @@ interface ProductData {
 		variations: [{ itemVariationData: { priceMoney: { amount: string } } }];
 	};
 	mainImage: ProductImage;
+	novoInventory: {
+		id: string;
+		drop_id: string;
+		square_variation_id: string;
+		status: string;
+		held_by: string;
+		held_until: Date;
+		sold_at: Date;
+		created_at: Date;
+	};
 }
 interface ProductImage {
 	id: number;
@@ -31,7 +41,6 @@ interface ProductImage {
 const ShopPage = (): React.JSX.Element => {
 	/** -------------------------STATE------------------------- **/
 	const [productData, setProductData] = useState<ProductData[]>([]);
-	const [productImages, setProductImages] = useState<ProductImage[]>([]);
 	const [errors, setErrors] = useState<{ message: string } | null>(null);
 
 	const { setIsLoading } = useLoading();
@@ -47,16 +56,9 @@ const ShopPage = (): React.JSX.Element => {
 			setIsLoading(true);
 			const response: any = await NovoAPI.Item.getAllItems();
 			const products = response.data;
+			console.log("products", products);
 
-			//Map through the products and add the main image from the relatedObjects object as a key/value pair. This helps return consistent image ordering on the shop page
-			const newProducts = products.map((product: ProductData) => ({
-				...product,
-				mainImage: response.data.relatedObjects.find(
-					(relatedObjects: ProductImage) => relatedObjects.id === product.itemData.imageIds[0],
-				),
-			}));
-
-			setProductData(newProducts as ProductData[]);
+			setProductData(products as ProductData[]);
 			setIsLoading(false);
 		} catch (err) {
 			setErrors({ message: "An error occurred when loading this page. Please refresh." });
@@ -87,13 +89,23 @@ const ShopPage = (): React.JSX.Element => {
 			</p>
 			<div className='relative '>
 				<img src='/assets/button_brown.svg' alt='Novo Shop Link' className='w-full h-auto ' />
-				<button
-					type='button'
-					className='absolute w-full h-full text-lg text-nowrap left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-brown '
-					style={{ fontFamily: "cheap-pine-sans, sans-serif", fontStyle: "normal", fontWeight: 400 }}
-					onClick={() => addItem(product)}>
-					ADD TO CART
-				</button>
+				{product.novoInventory.status === "available" ? (
+					<button
+						type='button'
+						className='absolute w-full h-full text-lg text-nowrap left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-brown '
+						style={{ fontFamily: "cheap-pine-sans, sans-serif", fontStyle: "normal", fontWeight: 400 }}
+						onClick={() => addItem(product)}>
+						ADD TO CART
+					</button>
+				) : (
+					<button
+						disabled
+						type='button'
+						className='absolute w-full h-full text-lg text-nowrap left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-brown '
+						style={{ fontFamily: "cheap-pine-sans, sans-serif", fontStyle: "normal", fontWeight: 400 }}>
+						SOLD OUT
+					</button>
+				)}
 			</div>
 		</div>
 	));

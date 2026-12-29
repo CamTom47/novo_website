@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import type { ReactNode } from "react";
 import NotificationToast from "../components/NotificationToast";
 import { v4 as uuid } from "uuid";
+import { useLocation } from "react-router-dom";
 
 interface NotificationContextProps {
 	children: ReactNode;
@@ -25,13 +26,21 @@ const NotificationContext = createContext<NotificationContext | null>(null);
 
 export const NotificationProvider = ({ children }: NotificationContextProps) => {
 	const [alerts, setAlerts] = useState<Alert[]>([]); //array of alerts that trigger toast notifications
+	const { pathname } = useLocation();
 
 	const clearAlert = useCallback((alertId: string) => {
 		setAlerts((current) => current.filter((alert) => alert.uuid !== alertId));
 	}, []);
 
+	//Clears all alerts at once
+	const clearAllAlerts = () => {
+		setAlerts(() => []);
+	};
+
 	const addAlert = useCallback(
 		(message: string, type: allowedTypes) => {
+			console.log("hitting");
+
 			const newUUID = uuid();
 			setAlerts((current) => [...current, { uuid: newUUID, message, type }]);
 			setTimeout(() => {
@@ -39,12 +48,16 @@ export const NotificationProvider = ({ children }: NotificationContextProps) => 
 			}, 5000);
 			return;
 		},
-		[clearAlert],
+		[clearAlert, clearAllAlerts],
 	);
+
+	useEffect(() => {
+		clearAllAlerts();
+	}, [pathname]);
 
 	return (
 		<NotificationContext.Provider value={{ alerts, addAlert, clearAlert }}>
-			<div className='fixed top-8 -translate-x-1/2 left-1/2 flex flex-col gap-y-4 h-fit z-9999'>
+			<div className='fixed top-24 -translate-x-1/2 left-1/2 flex flex-col gap-y-4 text-sm h-fit z-9999'>
 				{alerts.map((alert) => (
 					<NotificationToast
 						key={alert.uuid}
