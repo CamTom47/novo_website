@@ -39,10 +39,8 @@ export const NotificationProvider = ({ children }: NotificationContextProps) => 
 
 	const addAlert = useCallback(
 		(message: string, type: allowedTypes) => {
-			console.log("hitting");
-
 			const newUUID = uuid();
-			setAlerts((current) => [...current, { uuid: newUUID, message, type }]);
+			setAlerts((current) => [{ uuid: newUUID, message, type }, ...current]);
 			setTimeout(() => {
 				clearAlert(newUUID);
 			}, 5000);

@@ -56,13 +56,17 @@ const ShopPage = (): React.JSX.Element => {
 			setIsLoading(true);
 			const response: any = await NovoAPI.Item.getAllItems();
 			const products = response.data;
-			console.log("products", products);
-
-			setProductData(products as ProductData[]);
+			if (Array.isArray(products)) {
+				setProductData(products as ProductData[]);
+			}
 			setIsLoading(false);
 		} catch (err) {
-			setErrors({ message: "An error occurred when loading this page. Please refresh." });
-			throw new Error("products not loading");
+			setErrors({
+				message:
+					"An error occurred while loading this page. Please refresh and try again. If this error continues, contact Novo for assistance.",
+			});
+			setIsLoading(false);
+			throw new Error("Products were not retrieved from the server.");
 		}
 	};
 
@@ -111,15 +115,19 @@ const ShopPage = (): React.JSX.Element => {
 	));
 
 	return (
-		<div className='grid grid-cols-2 h-full  gap-x-8 gap-y-8 mx-8 mb-12 xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4 xl:mx-80'>
+		<div className='flex flex-col h-fit mx-8 mb-12 xl:mx-80 justify-center items-center '>
 			{errors !== null && errors.message !== "" ? (
-				<p>{errors?.message}</p>
+				<div className='flex h-fit w-full items-center justify-center'>
+					<p className='text-center h-full'>{errors?.message}</p>
+				</div>
 			) : !dropSettings.isAvailable ? (
-				<div className='flex h-full w-full items-center justify-center  col-span-2'>
-					<h1 className='w-full '>Drop Incoming</h1>
+				<div className='flex h-content-mobile w-full items-center justify-center'>
+					<h1>Drop Incoming</h1>
 				</div>
 			) : (
-				productImageComponents
+				<div className='grid grid-cols-2 h-full gap-x-8 gap-y-8 xl:grid-cols-3 xl:gap-x-4 xl:gap-y-4'>
+					{productImageComponents}
+				</div>
 			)}
 		</div>
 	);

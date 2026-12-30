@@ -106,20 +106,28 @@ export function CartProvider({ children }: CartProviderProps) {
 
 	//FUNCTIONS
 
-	const removeItem = useCallback((id: number) => {
-		const itemToBeRemoved = items.filter((item) => item.product.id === id)[0];
-		setItems((current) => current.filter((item) => item.product.id !== id));
-		addAlert(`${itemToBeRemoved.product.itemData.name} was removed from your cart.`, "cart");
-	}, [addAlert, alerts, clearAlert]);
+	const removeItem = useCallback(
+		(id: number) => {
+			const itemToBeRemoved = items.filter((item) => item.product.id === id)[0];
+			setItems((current) => current.filter((item) => item.product.id !== id));
+			addAlert(`${itemToBeRemoved.product.itemData.name} was removed from your cart.`, "cart");
+		},
+		[addAlert, alerts, clearAlert],
+	);
 
 	//TODO update this if Frankie would like the ability to add more than one item to a cart at a time
 	// const existing = currentItems.find( i => i.id === product.id)
 	const addItem = useCallback(
 		(product: ProductData) => {
-			setItems((currentItems) => [...currentItems, { product, qnty: 1 }]);
-			addAlert(`${product.itemData.name} was added to your cart.`, "cart");
+			const itemMatch = items.findIndex((item) => item.product.id === product.id);
+			if (itemMatch === -1) {
+				setItems((currentItems) => [...currentItems, { product, qnty: 1 }]);
+				addAlert(`${product.itemData.name} was added to your cart.`, "cart");
+			} else {
+				addAlert(`${product.itemData.name} is already in your cart.`, "cart");
+			}
 		},
-		[addAlert],
+		[addAlert, items],
 	);
 
 	//#endregion

@@ -27,7 +27,7 @@ const CartCard = ({ item, idx }: { item: CartItem; idx: number }): React.JSX.Ele
 	return (
 		<div
 			key={idx}
-			className='grid grid-cols-8 justify-start gap-x-2 gap-y-4 min-h-36 bg-white pb-4 border-b border-light-gray xl:px-8 [&_p]:text-sm'>
+			className='grid grid-cols-8 gap-x-2 min-h-32 h-fit pb-4 border-b border-light-gray py-8 xl:px-8 [&_p]:text-sm'>
 			<img src={item.product.mainImage.imageData.url} className='col-span-2 w-full h-auto' />
 			<div className='col-span-6 flex justify-between'>
 				<div>

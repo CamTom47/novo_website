@@ -1,10 +1,12 @@
 import db from "../db.js";
 import Square from "./square.js";
+import Drop from "./drop.js";
 
 class Items {
 	static seedInventory = async () => {
 		const squareInventory = await Square.getSquareInventory();
-		squareInventory.objects.forEach(async (squareItem) => {
+		console.log("squareInventory", squareInventory);
+		squareInventory.forEach(async (squareItem) => {
 			const timestamp = new Date().toISOString();
 			await db.query(
 				`
@@ -23,10 +25,13 @@ class Items {
 	};
 
 	static clearInventory = async () => {
-		await db.query(`TRUNCATE TABLE table_name`);
+		await db.query(`TRUNCATE TABLE items RESTART IDENTITY`);
 	};
 
 	static getInventory = async () => {
+		const dropAvailable = await Drop.getDropAvailability();
+		if (!dropAvailable) return { message: "Drop not available" };
+
 		const squareInventory = await Square.getSquareInventory();
 		const novoInventory = await db.query(`SELECT * FROM items`);
 		const combinedInventory = squareInventory.map((squareItem) => {
@@ -35,7 +40,6 @@ class Items {
 				novoInventory: novoInventory.rows.find((novoItem) => novoItem.square_variation_id === squareItem.id),
 			};
 		});
-		console.log(combinedInventory);
 		return combinedInventory;
 	};
 }
